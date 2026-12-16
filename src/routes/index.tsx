@@ -349,19 +349,15 @@ function CityGrid() {
 
       {/* Telemóvel: fila deslizante; computador: grelha */}
       <div className="relative">
-        {/* Sombras nas pontas indicam que há mais postais (só telemóvel) */}
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background to-transparent transition-opacity duration-300 md:hidden ${canPrev ? "opacity-100" : "opacity-0"}`}
-        />
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background to-transparent transition-opacity duration-300 md:hidden ${canNext ? "opacity-100" : "opacity-0"}`}
-        />
+        {/* A máscara desvanece apenas a ponta onde ainda há postais. */}
         <ul
           ref={trackRef}
-          className="no-scrollbar flex snap-x snap-mandatory list-none gap-4 overflow-x-auto overscroll-x-contain scroll-px-6 px-6 pb-2 md:mx-auto md:grid md:max-w-6xl md:snap-none md:gap-7 md:overflow-visible md:p-0 md:px-6"
-          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}
+          className="postal-rail no-scrollbar flex snap-x snap-mandatory list-none gap-4 overflow-x-auto overscroll-x-contain scroll-px-6 px-6 pb-2 md:mx-auto md:grid md:max-w-6xl md:snap-none md:gap-7 md:overflow-visible md:p-0 md:px-6"
+          style={{
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            "--rail-mask-start": canPrev ? "transparent" : "oklch(0 0 0)",
+            "--rail-mask-end": canNext ? "transparent" : "oklch(0 0 0)",
+          } as CSSProperties}
           aria-label="Postais das cidades"
         >
           {CITIES.map((city) => (
@@ -385,7 +381,7 @@ function CityGrid() {
           onClick={() => scrollStep(-1)}
           disabled={!canPrev}
           aria-label="Postal anterior"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold transition-opacity disabled:opacity-25"
+          className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
         >
           <span aria-hidden className="-mt-0.5 text-lg leading-none">‹</span>
         </button>
@@ -420,7 +416,7 @@ function CityGrid() {
           onClick={() => scrollStep(1)}
           disabled={!canNext}
           aria-label="Postal seguinte"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold transition-opacity disabled:opacity-25"
+          className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
         >
           <span aria-hidden className="-mt-0.5 text-lg leading-none">›</span>
         </button>
@@ -471,7 +467,7 @@ function PostcardFlip({
     >
       {/* FRONT */}
       <article
-        className="postcard-face postcard-front absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_10px_34px_-18px_rgba(0,0,0,0.8)]"
+        className="postcard-face postcard-front absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
         style={{ background: "oklch(0.22 0.055 320 / 0.4)" }}
       >
         <SmartImage
@@ -551,7 +547,7 @@ function PostcardFlip({
 
       {/* BACK */}
       <article
-        className="postcard-face postcard-back absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_10px_34px_-18px_rgba(0,0,0,0.8)]"
+        className="postcard-face postcard-back absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
         style={{
           background:
             "oklch(0.20 0.05 318)",

@@ -50,11 +50,11 @@ export function SiteNav() {
 
   const linkClass = scrolled
     ? "text-cream/70 hover:text-cream"
-    : "text-cream/90 hover:text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.65)]";
+    : "text-shadow-postal text-cream/90 hover:text-cream";
 
   const passportClass = scrolled
     ? "text-gold-soft"
-    : "text-gold [text-shadow:0_1px_8px_rgba(0,0,0,0.65)]";
+    : "text-shadow-postal text-gold";
 
   return (
     <nav
@@ -70,7 +70,7 @@ export function SiteNav() {
           to="/"
           aria-label="O Postal"
           className={`ml-1 inline-flex items-center transition duration-300 hover:scale-[1.01] hover:opacity-85 ${
-            scrolled ? "" : "[filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.65))]"
+            scrolled ? "" : "drop-shadow-postal"
           }`}
         >
           <SmartImage
@@ -118,9 +118,9 @@ export function SiteNav() {
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className={`md:hidden inline-flex h-9 w-9 items-center justify-center ${linkClass}`}
+          className={`icon-glass md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full ${linkClass}`}
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5" />
         </button>
       </div>
 

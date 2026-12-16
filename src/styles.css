@@ -14,6 +14,12 @@ html { scroll-behavior: smooth; }
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
 
+  --shadow-control: var(--shadow-control);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-postal: var(--shadow-postal);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-icon: var(--shadow-icon);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -50,6 +56,18 @@ html { scroll-behavior: smooth; }
 
 :root, .dark {
   --radius: 0.75rem;
+  /* Raios concêntricos: a margem de 16 px liga a moldura ao conteúdo. */
+  --radius-frame: 1.125rem;
+  --radius-frame-inset: calc(var(--radius-frame) - 1rem);
+
+  /* Sombras em camadas para separar superfícies sem brilhos artificiais. */
+  --shadow-ink: oklch(0.04 0.02 285 / 88%);
+  --shadow-text: oklch(0 0 0 / 65%);
+  --shadow-control: 0 1px 2px oklch(0 0 0 / 30%), 0 6px 16px -12px var(--shadow-ink);
+  --shadow-lift: inset 0 1px 0 oklch(1 0 0 / 3%), 0 18px 42px -26px var(--shadow-ink);
+  --shadow-postal: 0 12px 36px -18px var(--shadow-ink), 0 2px 8px oklch(0 0 0 / 22%);
+  --shadow-overlay: 0 32px 90px -24px var(--shadow-ink), 0 8px 28px oklch(0 0 0 / 30%);
+  --shadow-icon: 0 8px 24px -12px var(--shadow-ink), inset 0 1px 0 oklch(1 0 0 / 8%);
 
   /* Golden Hour in Prague palette */
   --twilight: oklch(0.18 0.04 285);     /* deep twilight blue */
@@ -120,14 +138,34 @@ html { scroll-behavior: smooth; }
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, h4, .font-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+  /* Um único peso ótico para todos os ícones de interface. */
+  .lucide { stroke-width: 1.5; }
   ::selection { background: oklch(0.82 0.14 78 / 35%); color: var(--cream); }
 }
 
 @utility glass {
-  background: linear-gradient(135deg, oklch(0.22 0.045 295 / 55%), oklch(0.18 0.04 285 / 35%));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--card) 88%, transparent),
+    color-mix(in oklch, var(--background) 55%, transparent)
+  );
   backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid oklch(0.82 0.14 78 / 22%);
+  border: 1px solid var(--border);
+}
+
+@utility icon-glass {
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+  backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-icon);
+}
+
+@utility text-shadow-postal {
+  text-shadow: 0 1px 10px var(--shadow-text);
+}
+
+@utility drop-shadow-postal {
+  filter: drop-shadow(0 1px 8px var(--shadow-text));
 }
 
 @utility gold-link {
@@ -732,6 +770,22 @@ html { scroll-behavior: smooth; }
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Máscara real nas pontas: sem camadas extra a tapar os postais. */
+.postal-rail {
+  --rail-mask-start: oklch(0 0 0);
+  --rail-mask-end: oklch(0 0 0);
+  mask-image: linear-gradient(
+    to right,
+    var(--rail-mask-start) 0,
+    oklch(0 0 0) 2rem,
+    oklch(0 0 0) calc(100% - 2rem),
+    var(--rail-mask-end) 100%
+  );
+}
+@media (min-width: 768px) {
+  .postal-rail { mask-image: none; }
 }
 
 /* ===== Mobile-first comfort layer (only < 768px; desktop untouched) ===== */

@@ -146,7 +146,7 @@ export function OutrosPostais({ currentSlug }: { currentSlug: string }) {
                         : `Ver postal: ${anchor}`
                     }
                     onClick={handleClick}
-                    className="group relative block h-full w-full overflow-hidden rounded-[18px] border border-gold/15 shadow-[0_20px_60px_-24px_rgba(0,0,0,0.9)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="group relative block h-full w-full overflow-hidden rounded-[var(--radius-frame)] border border-gold/15 shadow-postal focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     style={{ background: "oklch(0.22 0.055 320 / 0.4)" }}
                   >
                     {city ? (
@@ -161,7 +161,7 @@ export function OutrosPostais({ currentSlug }: { currentSlug: string }) {
                     ) : null}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     <div className="absolute inset-x-4 bottom-4">
-                      <div className="glass rounded-2xl px-4 py-3.5">
+                      <div className="glass rounded-[var(--radius-frame-inset)] px-4 py-3.5">
                         <h3 className="font-serif text-xl leading-tight text-cream">
                           {anchor}
                         </h3>
@@ -184,7 +184,7 @@ export function OutrosPostais({ currentSlug }: { currentSlug: string }) {
             type="button"
             onClick={() => go(-1)}
             aria-label="Postal anterior"
-            className="absolute left-2 top-1/2 z-30 -translate-y-1/2 rounded-full border border-gold/25 bg-background/70 p-2.5 text-cream backdrop-blur transition hover:bg-background/90 hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:left-4 md:p-3"
+            className="icon-glass absolute left-2 top-1/2 z-30 -translate-y-1/2 rounded-full p-2.5 text-cream transition hover:bg-background/90 hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:left-4 md:p-3"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -192,7 +192,7 @@ export function OutrosPostais({ currentSlug }: { currentSlug: string }) {
             type="button"
             onClick={() => go(1)}
             aria-label="Próximo postal"
-            className="absolute right-2 top-1/2 z-30 -translate-y-1/2 rounded-full border border-gold/25 bg-background/70 p-2.5 text-cream backdrop-blur transition hover:bg-background/90 hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:right-4 md:p-3"
+            className="icon-glass absolute right-2 top-1/2 z-30 -translate-y-1/2 rounded-full p-2.5 text-cream transition hover:bg-background/90 hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:right-4 md:p-3"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

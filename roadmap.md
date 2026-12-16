@@ -11,3 +11,7 @@
 # Mercados de Natal — carimbos
 - [x] Um carimbo de Natal por cidade, só dentro de um mercado aberto (GPS), guardado na conta.
 - [x] Coleção dos três na página dos mercados e página "Natal" no passaporte.
+# Acabamento visual partilhado
+- [x] Uniformizar raios concêntricos, contornos alfa, cores OKLCH e peso dos ícones.
+- [x] Aplicar máscaras nas pontas das filas e vidro desfocado nos controlos sobre fotografias.
+- [x] Reforçar sombras para fundos escuros e verificar telemóvel e computador.
