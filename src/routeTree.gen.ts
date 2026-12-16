@@ -23,6 +23,7 @@ import { Route as LondresRouteImport } from './routes/londres'
 import { Route as ParisRouteImport } from './routes/paris'
 import { Route as PassaporteRouteImport } from './routes/passaporte'
 import { Route as PragaRouteImport } from './routes/praga'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoteiroRouteImport } from './routes/roteiro'
 import { Route as RoteiroPersonalizadoRouteImport } from './routes/roteiro-personalizado'
@@ -105,6 +106,11 @@ const PassaporteRoute = PassaporteRouteImport.update({
 const PragaRoute = PragaRouteImport.update({
   id: '/praga',
   path: '/praga',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/paris': typeof ParisRoute
   '/passaporte': typeof PassaporteRoute
   '/praga': typeof PragaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roteiro': typeof RoteiroRoute
   '/roteiro-personalizado': typeof RoteiroPersonalizadoRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/paris': typeof ParisRoute
   '/passaporte': typeof PassaporteRoute
   '/praga': typeof PragaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roteiro': typeof RoteiroRoute
   '/roteiro-personalizado': typeof RoteiroPersonalizadoRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/paris': typeof ParisRoute
   '/passaporte': typeof PassaporteRoute
   '/praga': typeof PragaRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roteiro': typeof RoteiroRoute
   '/roteiro-personalizado': typeof RoteiroPersonalizadoRoute
@@ -284,6 +293,7 @@ export interface FileRouteTypes {
     | '/paris'
     | '/passaporte'
     | '/praga'
+    | '/privacidade'
     | '/reset-password'
     | '/roteiro'
     | '/roteiro-personalizado'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/paris'
     | '/passaporte'
     | '/praga'
+    | '/privacidade'
     | '/reset-password'
     | '/roteiro'
     | '/roteiro-personalizado'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/paris'
     | '/passaporte'
     | '/praga'
+    | '/privacidade'
     | '/reset-password'
     | '/roteiro'
     | '/roteiro-personalizado'
@@ -374,6 +386,7 @@ export interface RootRouteChildren {
   ParisRoute: typeof ParisRoute
   PassaporteRoute: typeof PassaporteRoute
   PragaRoute: typeof PragaRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RoteiroRoute: typeof RoteiroRoute
   RoteiroPersonalizadoRoute: typeof RoteiroPersonalizadoRoute
@@ -485,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/praga'
       fullPath: '/praga'
       preLoaderRoute: typeof PragaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -618,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParisRoute: ParisRoute,
   PassaporteRoute: PassaporteRoute,
   PragaRoute: PragaRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RoteiroRoute: RoteiroRoute,
   RoteiroPersonalizadoRoute: RoteiroPersonalizadoRoute,

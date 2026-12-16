@@ -15,3 +15,7 @@
 - [x] Uniformizar raios concêntricos, contornos alfa, cores OKLCH e peso dos ícones.
 - [x] Aplicar máscaras nas pontas das filas e vidro desfocado nos controlos sobre fotografias.
 - [x] Reforçar sombras para fundos escuros e verificar telemóvel e computador.
+# Confiança e dados
+- [x] Retirar avisos fictícios de carimbos e a base simulada do contador.
+- [x] Página "Privacidade e dados" ligada no rodapé e no início de sessão.
+- [x] No passaporte: descarregar os meus dados e apagar a conta.

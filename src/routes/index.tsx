@@ -23,7 +23,6 @@ import londresImg from "@/assets/city-londres.jpg";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StampCounter } from "@/components/StampCounter";
-import { StampToasts } from "@/components/StampToasts";
 import { XmasStrip } from "@/components/natal/XmasStrip";
 
 export const Route = createFileRoute("/")({
@@ -89,7 +88,6 @@ function Home() {
       <XmasStrip />
       <CityGrid />
       <StampCounter />
-      <StampToasts />
       <HowItWorks />
       <About />
       <SiteFooter />

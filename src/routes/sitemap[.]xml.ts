@@ -19,6 +19,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/abordagem", changefreq: "monthly", priority: "0.8" },
           { path: "/roteiro-personalizado", changefreq: "monthly", priority: "0.8" },
+          { path: "/privacidade", changefreq: "yearly", priority: "0.3" },
           { path: "/mercados-de-natal", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
           { path: "/mercados-de-natal/viena", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
           { path: "/mercados-de-natal/praga", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },

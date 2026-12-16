@@ -10,6 +10,7 @@ import { STAMP_STOPS, stampStopFor } from "@/data/stamp-stops";
 import { supabase } from "@/integrations/supabase/client";
 import { TripShare } from "@/components/passport/TripShare";
 import { BadgeSeal } from "@/components/passport/BadgeSeal";
+import { AccountData } from "@/components/passport/AccountData";
 
 const GLYPH: Record<string, string> = { primeiro: "✉", completa: "✪", tres: "✈", madrugador: "☀", verificado: "⚑", album: "❀" };
 import { CITIES } from "@/data/cities";
@@ -161,6 +162,7 @@ function PassaportePage() {
             </button>
           </div>
         )}
+        {account && <AccountData account={account} isAdmin={isAdmin} />}
         {signedIn === false && (
           <div className="mt-8 border-l-2 border-gold/60 pl-4">
             <p className="text-cream/85">

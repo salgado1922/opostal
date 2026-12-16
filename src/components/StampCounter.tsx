@@ -4,13 +4,9 @@ import { usePassport } from "@/hooks/use-passport";
 
 type Stats = { total: number; this_month: number; travellers: number };
 
-// Piso de prova social enquanto o tráfego é pequeno.
-// Os carimbos reais somam-se a esta base, para cada carimbo novo fazer o número subir.
-// Para tirar a simulação: apagar SIM_FLOOR e usar só os números reais.
+// Só números reais: nada de base simulada. Com menos de 10 carimbos a faixa não aparece.
 /** Mudar para true para voltar a mostrar "este mês" e "viajantes com passaporte". */
 export const SHOW_SECONDARY_STATS = false;
-
-const SIM_FLOOR: Stats = { total: 186, this_month: 14, travellers: 32 };
 
 /** Prova social: carimbos feitos por viajantes (sem contar a conta de admin). */
 export function StampCounter() {
@@ -26,9 +22,9 @@ export function StampCounter() {
         const r = Array.isArray(data) ? data[0] : data;
         if (!r || !alive) return;
         setS({
-          total: SIM_FLOOR.total + Number(r.total),
-          this_month: SIM_FLOOR.this_month + Number(r.this_month),
-          travellers: SIM_FLOOR.travellers + Number(r.travellers),
+          total: Number(r.total),
+          this_month: Number(r.this_month),
+          travellers: Number(r.travellers),
         });
       });
     // Os carimbos são gravados na conta logo a seguir; espera um instante antes de reler.

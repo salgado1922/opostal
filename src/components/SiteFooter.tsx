@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/#como-funciona", label: "Como funciona" },
   { href: "/abordagem", label: "Sobre" },
   { href: "/passaporte", label: "Passaporte" },
+  { href: "/privacidade", label: "Privacidade" },
   { href: "mailto:contacto@opostal.pt", label: "Contacto" },
 ];
 

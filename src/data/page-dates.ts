@@ -8,6 +8,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/": "2026-11-13",
   "/abordagem": "2026-11-13",
   "/roteiro-personalizado": "2026-11-11",
+  "/privacidade": "2026-12-16",
   "/praga": "2026-11-13", "/istambul": "2026-11-13", "/florenca": "2026-11-13", "/londres": "2026-11-13",
   "/paris": "2026-11-13", "/barcelona": "2026-11-13", "/viena": "2026-11-13", "/lisboa": "2026-11-13",
   "/budapeste": "2026-11-13",

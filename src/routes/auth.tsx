@@ -299,7 +299,15 @@ function AuthPage() {
           </p>
         )}
 
-        <p className="mt-12 flex items-center justify-between gap-4 text-xs text-cream/45">
+        <p className="mt-8 text-xs leading-relaxed text-cream/55">
+          A conta serve só para guardar o teu passaporte. Vê o que guardamos e como apagar tudo em{" "}
+          <Link to="/privacidade" className="text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold">
+            Privacidade e dados
+          </Link>
+          .
+        </p>
+
+        <p className="mt-8 flex items-center justify-between gap-4 text-xs text-cream/45">
           <Link to="/" className="underline-offset-4 hover:text-cream/80 hover:underline">
             ← Voltar à homepage
           </Link>
