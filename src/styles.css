@@ -268,8 +268,34 @@ html { scroll-behavior: smooth; }
 /* Safety net for WebKit/iOS: hide the face that points away halfway through
    the turn, so a missed backface-visibility never shows a mirrored side. */
 .postcard-flip .postcard-face { transition: visibility 0s linear .42s; }
-.postcard-flip[aria-pressed="false"] .postcard-back,
-.postcard-flip[aria-pressed="true"] .postcard-front { visibility: hidden; }
+.postcard-flip[data-flipped="false"] .postcard-back,
+.postcard-flip[data-flipped="true"] .postcard-front { visibility: hidden; }
+
+/* "Abrir roteiro" vive fora do postal que roda: só aparece (e só recebe
+   foco) quando o verso já está virado para a pessoa. */
+.postcard-open {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.postcard-open.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .35s ease .45s, visibility 0s linear .42s;
+}
+
+/* Carimbo de tinta que cai no verso ao virar o postal. */
+@keyframes stampPress {
+  0% { transform: scale(2.6) rotate(-26deg); opacity: 0; filter: blur(2px); }
+  55% { opacity: 1; }
+  70% { transform: scale(.92) rotate(-10deg); }
+  100% { transform: scale(1) rotate(-12deg); opacity: .92; filter: blur(0); }
+}
+.stamp-press { animation: stampPress .7s cubic-bezier(.2, .9, .3, 1) forwards; }
+
+/* Texto só decorativo dentro de carimbos (ex.: MMXXVI). Usar sempre com
+   aria-hidden; nunca para informação. */
+.stamp-micro { font-size: 7px; line-height: 1; }
 
 .postcard-face img {
   backface-visibility: hidden;
@@ -288,6 +314,10 @@ html { scroll-behavior: smooth; }
   .postcard-flip {
     transition-duration: .01ms;
   }
+  .postcard-flip .postcard-face,
+  .postcard-open,
+  .postcard-open.is-visible { transition: none; }
+  .stamp-press { animation: none; opacity: .92; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -793,7 +823,7 @@ html { scroll-behavior: smooth; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
   /* Legibility outdoors: lift micro text to a readable minimum */
-  .text-\[9px\], .text-\[10px\], .text-\[0\.6rem\], .text-\[0\.62rem\], .text-\[0\.65rem\] { font-size: 11.5px !important; }
+  .text-\[6\.5px\], .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[0\.6rem\], .text-\[0\.62rem\], .text-\[0\.65rem\] { font-size: 11.5px !important; }
   .text-\[11px\], .text-\[0\.7rem\] { font-size: 12px !important; }
   p, li { text-wrap: pretty; }
   /* Thumb-friendly tap areas without changing the visual size */

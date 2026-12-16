@@ -1,8 +1,8 @@
 import { SmartImage } from "@/components/SmartImage";
 import { usePassport } from "@/hooks/use-passport";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Menu } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import opostalHorizontalTransparent from "@/assets/brand/opostal-horizontal-transparent.png.asset.json";
 
 const NAV_LINKS: { href: string; label: string }[] = [
@@ -23,7 +23,10 @@ function StampMark({ className }: { className?: string }) {
     >
       <circle cx="12" cy="12" r="10" strokeDasharray="1.6 2.1" opacity="0.75" />
       <circle cx="12" cy="12" r="6.6" />
-      <path d="M12 8.6l1 2.4 2.4.3-1.8 1.7.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.7 2.4-.3z" strokeWidth="0.9" />
+      <path
+        d="M12 8.6l1 2.4 2.4.3-1.8 1.7.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.7 2.4-.3z"
+        strokeWidth="0.9"
+      />
     </svg>
   );
 }
@@ -33,11 +36,7 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   const passport = usePassport();
   const carimbos = useMemo(
-    () =>
-      Object.values(passport).reduce(
-        (n, c) => n + Object.keys(c?.stamps ?? {}).length,
-        0,
-      ),
+    () => Object.values(passport).reduce((n, c) => n + Object.keys(c?.stamps ?? {}).length, 0),
     [passport],
   );
 
@@ -48,16 +47,45 @@ export function SiteNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const navRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement | null>(null);
+
+  // Menu aberto: foco no primeiro link, fecha com Escape ou ao tocar fora.
+  useEffect(() => {
+    if (!open) return;
+    panelRef.current?.querySelector<HTMLElement>("a")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (e.target instanceof Node && !navRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  /** Fecha depois de escolher um destino e devolve o foco ao botão do menu. */
+  const closeMenu = () => {
+    setOpen(false);
+    toggleRef.current?.focus();
+  };
+
   const linkClass = scrolled
     ? "text-cream/70 hover:text-cream"
     : "text-shadow-postal text-cream/90 hover:text-cream";
 
-  const passportClass = scrolled
-    ? "text-gold-soft"
-    : "text-shadow-postal text-gold";
+  const passportClass = scrolled ? "text-gold-soft" : "text-shadow-postal text-gold";
 
   return (
     <nav
+      ref={navRef}
       aria-label="Navegação principal"
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ease-out ${
         scrolled
@@ -101,14 +129,13 @@ export function SiteNav() {
               O meu passaporte
             </span>
             {carimbos > 0 && (
-              <span className="border border-gold/50 px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-gold/90">{carimbos} {carimbos === 1 ? "carimbo" : "carimbos"}</span>
+              <span className="border border-gold/50 px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-gold/90">
+                {carimbos} {carimbos === 1 ? "carimbo" : "carimbos"}
+              </span>
             )}
           </Link>
 
-          <a
-            href="/roteiro-personalizado"
-            className="gold-link text-xs uppercase tracking-[0.2em]"
-          >
+          <a href="/roteiro-personalizado" className="gold-link text-xs uppercase tracking-[0.2em]">
             Roteiro personalizado
           </a>
         </div>
@@ -116,26 +143,34 @@ export function SiteNav() {
         <button
           type="button"
           aria-label={open ? "Fechar menu" : "Abrir menu"}
+          ref={toggleRef}
           aria-expanded={open}
+          aria-controls="menu-movel"
           onClick={() => setOpen((v) => !v)}
           className={`icon-glass md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full ${linkClass}`}
         >
-          <Menu className="h-5 w-5" />
+          {open ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-gold/15 bg-background/95 backdrop-blur-xl">
+        <div
+          id="menu-movel"
+          ref={panelRef}
+          className="md:hidden border-t border-gold/15 bg-background/95 backdrop-blur-xl"
+        >
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4">
             <Link
               to="/passaporte"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
               className="mb-1 flex items-center gap-3 border-b border-gold/15 px-3 pb-4 text-xs uppercase tracking-[0.22em] text-gold"
             >
               <StampMark className="h-5 w-5 shrink-0" />
               <span className="border-b border-gold/50 pb-0.5">O meu passaporte</span>
               {carimbos > 0 && (
-                <span className="border border-gold/50 px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-gold/90">{carimbos} {carimbos === 1 ? "carimbo" : "carimbos"}</span>
+                <span className="border border-gold/50 px-1.5 py-0.5 text-[10px] tracking-[0.14em] text-gold/90">
+                  {carimbos} {carimbos === 1 ? "carimbo" : "carimbos"}
+                </span>
               )}
             </Link>
 
@@ -143,7 +178,7 @@ export function SiteNav() {
               <a
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
                 className="px-3 py-3 text-xs uppercase tracking-[0.22em] text-cream/80 transition-colors hover:text-cream"
               >
                 {l.label}
@@ -151,7 +186,7 @@ export function SiteNav() {
             ))}
             <a
               href="/roteiro-personalizado"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
               className="gold-link mt-2 inline-flex items-center px-3 py-2.5 text-[11px] uppercase tracking-[0.22em]"
             >
               Roteiro personalizado

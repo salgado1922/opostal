@@ -5,6 +5,7 @@ import { STAMP_STYLE, seeded } from "@/components/passport/stamps";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { CITIES, visitStampLabel, type CityMeta } from "@/data/cities";
 import { AdminLinks } from "@/components/AdminLinks";
 import { AuthorBlock } from "@/components/AuthorBlock";
@@ -37,8 +38,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "O Postal: roteiros de viagem gratuitos" },
       {
         property: "og:description",
-        content:
-          "Roteiros de viagem gratuitos em português, testados no terreno, cidade a cidade.",
+        content: "Roteiros de viagem gratuitos em português, testados no terreno, cidade a cidade.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://opostal.pt/" },
@@ -79,10 +79,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <main
-      id="top"
-      className="relative min-h-screen overflow-x-hidden bg-background"
-    >
+    <main id="top" className="relative min-h-screen overflow-x-hidden bg-background">
       <SiteNav />
       <Hero />
       <XmasStrip />
@@ -105,7 +102,7 @@ const HERO_SLIDES: { src: string; alt: string }[] = [
   { src: florencaImg, alt: "Florença com o Duomo e os telhados ao fim da tarde" },
   { src: londresImg, alt: "Londres com o Big Ben e o Tamisa à hora dourada" },
   {
-    src: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=2400&q=80",
+    src: "/img/cities/paris-hero-1920.jpg",
     alt: "Paris com a Torre Eiffel vista do Trocadéro à luz dourada",
   },
 ];
@@ -121,21 +118,32 @@ function Hero() {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "80px" },
-    );
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: "80px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // Pausa escolhida pela pessoa; quem prefere menos movimento começa em pausa.
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
   useEffect(() => {
-    if (reduce || !visible) return;
-    const id = window.setInterval(() => {
+    if (reduce) setPaused(true);
+  }, [reduce]);
+
+  const running = !paused && !hovered && !focused && visible;
+
+  // O temporizador recomeça a cada fotografia, também quando é escolhida à mão.
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setTimeout(() => {
       setIndex((i) => (i + 1) % HERO_SLIDES.length);
     }, 5500);
-    return () => window.clearInterval(id);
-  }, [reduce, visible]);
+    return () => window.clearTimeout(id);
+  }, [running, index]);
 
   const goToCidades = () => {
     document.getElementById("cidades")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -144,6 +152,16 @@ function Hero() {
   return (
     <section
       ref={sectionRef}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => {
+        if (e.target.matches(":focus-visible")) setFocused(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
       className="relative z-[2] flex min-h-[100svh] items-end overflow-hidden md:min-h-screen"
     >
       <div className="absolute inset-0 -z-10">
@@ -151,7 +169,7 @@ function Hero() {
           const active = i === index;
           return (
             <SmartImage
-          sizes="100vw"
+              sizes="100vw"
               key={slide.src}
               src={slide.src}
               alt={i === 0 ? slide.alt : ""}
@@ -184,7 +202,7 @@ function Hero() {
             <span className="font-serif text-[11px] uppercase tracking-[0.42em] text-gold">
               O Postal
             </span>
-            <span className="mt-2 text-[9px] uppercase tracking-[0.3em] text-gold/85">MMXXVI</span>
+            <span className="mt-2 text-[10px] uppercase tracking-[0.3em] text-gold/85">MMXXVI</span>
           </div>
         </div>
       </div>
@@ -197,12 +215,18 @@ function Hero() {
           </div>
           <h1
             className="font-serif font-semibold text-cream [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]"
-            style={{ margin: 0, lineHeight: 0.92, letterSpacing: "-0.025em", fontSize: "clamp(4.2rem, 15vw, 10rem)" }}
+            style={{
+              margin: 0,
+              lineHeight: 0.92,
+              letterSpacing: "-0.025em",
+              fontSize: "clamp(4.2rem, 15vw, 10rem)",
+            }}
           >
             O Postal
           </h1>
           <p className="mt-6 max-w-xl font-serif text-xl italic leading-snug text-cream/90 md:text-2xl [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]">
-            Roteiros escritos à mão, cidade a cidade, depois de lá termos andado. Em português e de borla.
+            Roteiros escritos à mão, cidade a cidade, depois de lá termos andado. Em português e de
+            borla.
           </p>
           <div className="mt-8 h-px w-full max-w-xl bg-gradient-to-r from-gold/60 via-gold/20 to-transparent" />
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -219,17 +243,39 @@ function Hero() {
           </div>
         </div>
 
-        <div className="mt-10 flex items-center gap-2 md:mt-14" aria-hidden>
-          {HERO_SLIDES.map((_, i) => (
-            <span
-              key={i}
-              className={`h-px transition-all duration-700 ${i === index ? "w-10 bg-gold" : "w-5 bg-cream/30"}`}
-            />
-          ))}
+        {/* Controlos das fotografias: área de toque de 44 px, traço visual fino. */}
+        <div className="-mb-[21px] -ml-1 mt-[19px] flex items-center md:mt-[35px]">
+          <div className="flex items-center" role="group" aria-label="Escolher fotografia">
+            {HERO_SLIDES.map((slide, i) => (
+              <button
+                key={slide.src}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`Fotografia ${i + 1} de ${HERO_SLIDES.length}`}
+                aria-current={i === index ? "true" : undefined}
+                className="group flex h-11 items-center px-1 focus-visible:outline-none"
+              >
+                <span
+                  aria-hidden
+                  className={`block h-px transition-all duration-700 group-hover:bg-gold group-focus-visible:h-0.5 group-focus-visible:bg-gold ${i === index ? "w-10 bg-gold" : "w-5 bg-cream/55"}`}
+                />
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            aria-label={paused ? "Retomar fotografias" : "Pausar fotografias"}
+            className="icon-glass ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+          >
+            {paused ? (
+              <Play aria-hidden className="h-4 w-4" />
+            ) : (
+              <Pause aria-hidden className="h-4 w-4" />
+            )}
+          </button>
         </div>
       </div>
-
-
     </section>
   );
 }
@@ -249,15 +295,22 @@ const CITY_STAMP_CODES: Record<string, string> = {
 };
 
 const CITY_MESSAGES: Record<string, string> = {
-  praga: "Subi ao castelo ao fim da tarde e a cidade inteira ficou cor de mel. Guardei-te o melhor banco.",
-  istambul: "Atravessei a pé de um continente ao outro. Cheira a especiarias, a chá e a maresia. Vem ver.",
-  florenca: "O Duomo abriu-se entre os telhados como se fosse a primeira vez. O Renascimento ainda mora aqui.",
-  londres: "Chuva miudinha, museus de graça e um chá a ferver. Saiu mais barato do que toda a gente jura.",
+  praga:
+    "Subi ao castelo ao fim da tarde e a cidade inteira ficou cor de mel. Guardei-te o melhor banco.",
+  istambul:
+    "Atravessei a pé de um continente ao outro. Cheira a especiarias, a chá e a maresia. Vem ver.",
+  florenca:
+    "O Duomo abriu-se entre os telhados como se fosse a primeira vez. O Renascimento ainda mora aqui.",
+  londres:
+    "Chuva miudinha, museus de graça e um chá a ferver. Saiu mais barato do que toda a gente jura.",
   barcelona: "Subi ao Park Güell antes do calor e desci até ao mar. Gaudí faz mais sentido a pé.",
-  paris: "Croissant à janela em Montmartre e o Sena a brilhar ao fim do dia. Os cafés certos já estão escolhidos.",
-  viena: "Bolo e café à hora certa, valsa no fundo e um palácio a cada esquina. Traz sapatos calmos.",
+  paris:
+    "Croissant à janela em Montmartre e o Sena a brilhar ao fim do dia. Os cafés certos já estão escolhidos.",
+  viena:
+    "Bolo e café à hora certa, valsa no fundo e um palácio a cada esquina. Traz sapatos calmos.",
   lisboa: "Perdi-me de propósito em Alfama e acabei num miradouro só nosso. Vou levar-te lá.",
-  budapeste: "Terminei o dia nas termas com o Parlamento aceso do outro lado do Danúbio. Inesquecível.",
+  budapeste:
+    "Terminei o dia nas termas com o Parlamento aceso do outro lado do Danúbio. Inesquecível.",
 };
 
 function CityGrid() {
@@ -278,15 +331,9 @@ function CityGrid() {
     setCanNext(el.scrollLeft < max - 8);
     const kids = el.children;
     if (kids.length > 1) {
-      const step =
-        (kids[1] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft;
+      const step = (kids[1] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft;
       if (step > 0) {
-        setActiveIdx(
-          Math.min(
-            kids.length - 1,
-            Math.max(0, Math.round(el.scrollLeft / step)),
-          ),
-        );
+        setActiveIdx(Math.min(kids.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
       }
     }
   };
@@ -322,8 +369,7 @@ function CityGrid() {
     if (!el) return;
     const kids = el.children;
     if (kids.length < 2) return;
-    const step =
-      (kids[1] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft;
+    const step = (kids[1] as HTMLElement).offsetLeft - (kids[0] as HTMLElement).offsetLeft;
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
@@ -351,21 +397,24 @@ function CityGrid() {
         <ul
           ref={trackRef}
           className="postal-rail no-scrollbar flex snap-x snap-mandatory list-none gap-4 overflow-x-auto overscroll-x-contain scroll-px-6 px-6 pb-2 md:mx-auto md:grid md:max-w-6xl md:snap-none md:gap-7 md:overflow-visible md:p-0 md:px-6"
-          style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-            "--rail-mask-start": canPrev ? "transparent" : "oklch(0 0 0)",
-            "--rail-mask-end": canNext ? "transparent" : "oklch(0 0 0)",
-          } as CSSProperties}
+          style={
+            {
+              gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+              "--rail-mask-start": canPrev ? "transparent" : "oklch(0 0 0)",
+              "--rail-mask-end": canNext ? "transparent" : "oklch(0 0 0)",
+            } as CSSProperties
+          }
           aria-label="Postais das cidades"
         >
           {CITIES.map((city) => (
-            <li key={city.slug} className="postcard-perspective w-[78vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none">
+            <li
+              key={city.slug}
+              className="w-[78vw] max-w-[340px] shrink-0 snap-start md:w-auto md:max-w-none"
+            >
               <PostcardFlip
                 city={city}
                 flipped={flippedSlug === city.slug}
-                onToggle={() =>
-                  setFlippedSlug((cur) => (cur === city.slug ? null : city.slug))
-                }
+                onToggle={() => setFlippedSlug((cur) => (cur === city.slug ? null : city.slug))}
               />
             </li>
           ))}
@@ -373,53 +422,51 @@ function CityGrid() {
       </div>
 
       {/* Controlos do carrossel — só telemóvel */}
-      <div className="mt-5 flex items-center justify-between gap-4 px-6 md:hidden">
-        <button
-          type="button"
-          onClick={() => scrollStep(-1)}
-          disabled={!canPrev}
-          aria-label="Postal anterior"
-          className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
-        >
-          <span aria-hidden className="-mt-0.5 text-lg leading-none">‹</span>
-        </button>
+      <div className="mt-3 px-6 md:hidden">
+        <div className="flex items-center justify-center" role="group" aria-label="Escolher postal">
+          {CITIES.map((city, i) => (
+            <button
+              key={city.slug}
+              type="button"
+              aria-current={i === activeIdx ? "true" : undefined}
+              aria-label={`Postal ${i + 1} de ${CITIES.length}: ${city.name}`}
+              onClick={() => scrollToCard(i)}
+              className="group flex h-11 min-w-0 max-w-11 flex-1 items-center justify-center focus-visible:outline-none"
+            >
+              <span
+                aria-hidden
+                className={`h-1.5 rounded-full transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-gold group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background ${
+                  i === activeIdx ? "w-5 bg-gold" : "w-1.5 bg-cream/55"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
 
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Escolher postal">
-            {CITIES.map((city, i) => (
-              <button
-                key={city.slug}
-                type="button"
-                role="tab"
-                aria-selected={i === activeIdx}
-                aria-label={`Postal ${i + 1} de ${CITIES.length}: ${city.name}`}
-                onClick={() => scrollToCard(i)}
-                className="flex h-8 w-5 items-center justify-center"
-              >
-                <span
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === activeIdx ? "w-5 bg-gold" : "w-1.5 bg-cream/30"
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => scrollStep(-1)}
+            disabled={!canPrev}
+            aria-label="Postal anterior"
+            className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
+          >
+            <ChevronLeft aria-hidden className="h-5 w-5" />
+          </button>
           <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground" aria-hidden>
             {activeIdx + 1} / {CITIES.length} · desliza
           </p>
+          <button
+            type="button"
+            onClick={() => scrollStep(1)}
+            disabled={!canNext}
+            aria-label="Postal seguinte"
+            className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
+          >
+            <ChevronRight aria-hidden className="h-5 w-5" />
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => scrollStep(1)}
-          disabled={!canNext}
-          aria-label="Postal seguinte"
-          className="icon-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gold transition-opacity disabled:opacity-25"
-        >
-          <span aria-hidden className="-mt-0.5 text-lg leading-none">›</span>
-        </button>
       </div>
-
     </section>
   );
 }
@@ -442,177 +489,216 @@ function PostcardFlip({
   const visited = myStamps.length > 0;
   const stampValue = visited ? "Visitado" : ready ? "Por ir" : "Em breve";
   const style = STAMP_STYLE[city.slug];
-  const stampInk = ready ? "oklch(0.62 0.14 38)" : "oklch(0.75 0.03 75)";
+  const stampInk = ready ? "var(--terracotta)" : "var(--muted-foreground)";
 
   return (
-    <div
-      onClick={onToggle}
-      role="button"
-      tabIndex={0}
-      aria-pressed={flipped}
-      aria-label={(ready ? "Abrir postal de " : "Em breve: ") + city.name}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onToggle();
-        }
-      }}
-      className="postcard-flip relative w-full cursor-pointer rounded-[3px] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      style={{
-        aspectRatio: "4 / 5",
-        transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-      }}
-    >
-      {/* FRONT */}
-      <article
-        className="postcard-face postcard-front absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
-        style={{ background: "oklch(0.22 0.055 320 / 0.4)" }}
+    <div className="postcard-perspective relative w-full" style={{ aspectRatio: "4 / 5" }}>
+      <div
+        data-flipped={flipped}
+        className="postcard-flip absolute inset-0 rounded-[3px]"
+        style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
       >
-        <SmartImage
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 620px"
-          src={city.cover}
-          alt={city.name}
-          loading="eager"
-          fetchPriority="low"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ filter: ready ? undefined : "grayscale(1) brightness(.7)" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-
-        {/* Selo serrilhado */}
-        <div
-          className="absolute left-3 top-3"
-          style={{ transform: "rotate(-6deg)" }}
+        {/* FRONT */}
+        <article
+          className="postcard-face postcard-front absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
+          style={{ background: "color-mix(in oklch, var(--plum) 40%, transparent)" }}
         >
-          <div
-            className="flex h-20 w-16 flex-col items-center justify-between px-1.5 py-2 text-center"
-            style={{
-              background:
-                "linear-gradient(150deg, oklch(0.96 0.02 75 / 0.92), oklch(0.96 0.02 75 / 0.75))",
-              WebkitMask:
-                "radial-gradient(circle 3px at 7px 0, transparent 98%, #000 100%) top/14px 7px repeat-x, radial-gradient(circle 3px at 7px 100%, transparent 98%, #000 100%) bottom/14px 7px repeat-x, radial-gradient(circle 3px at 0 7px, transparent 98%, #000 100%) left/7px 14px repeat-y, radial-gradient(circle 3px at 100% 7px, transparent 98%, #000 100%) right/7px 14px repeat-y, linear-gradient(#000,#000) center/calc(100% - 14px) calc(100% - 14px) no-repeat",
-              mask:
-                "radial-gradient(circle 3px at 7px 0, transparent 98%, #000 100%) top/14px 7px repeat-x, radial-gradient(circle 3px at 7px 100%, transparent 98%, #000 100%) bottom/14px 7px repeat-x, radial-gradient(circle 3px at 0 7px, transparent 98%, #000 100%) left/7px 14px repeat-y, radial-gradient(circle 3px at 100% 7px, transparent 98%, #000 100%) right/7px 14px repeat-y, linear-gradient(#000,#000) center/calc(100% - 14px) calc(100% - 14px) no-repeat",
-            }}
-          >
-            <span className="font-serif text-[8px] uppercase tracking-[0.28em]" style={{ color: "color-mix(in oklab, oklch(0.62 0.14 38) 90%, black)" }}>
-              Postal
-            </span>
-            <span className="font-serif text-[20px] font-bold leading-none tracking-[0.04em]" style={{ color: "color-mix(in oklab, oklch(0.62 0.14 38) 88%, black)" }}>
-              {code}
-            </span>
-            <span className="font-serif text-[8px] uppercase tracking-[0.18em]" style={{ color: "color-mix(in oklab, oklch(0.62 0.14 38) 80%, black)" }}>
-              {stampValue}
-            </span>
-          </div>
-        </div>
+          <SmartImage
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 620px"
+            src={city.cover}
+            alt={city.name}
+            loading="eager"
+            fetchPriority="low"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ filter: ready ? undefined : "grayscale(1) brightness(.7)" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
-        {/* Carimbo de tinta quando a pessoa já esteve na cidade */}
-        {visited && style && (
-          <div className="pointer-events-none absolute mix-blend-screen" style={STAMP_SPOT[city.slug] ?? { top: "10%", right: "4%" }}>
-            <InkStamp
-              top={city.name}
-              center={visitStampLabel(city.dataVisita)}
-              sub={`${myStamps.length} paragens`}
-              motif={style.motif}
-              ink="var(--cream)"
-              shape={style.shape}
-              size={128}
-              rotate={-12 + seeded(city.slug) * 10}
-              title={`Carimbado: ${myStamps.length} paragens em ${city.name}`}
-            />
-          </div>
-        )}
-
-        {/* Flip hint — texto simples, sem pílula */}
-        <span className="absolute right-4 top-4 text-[11px] italic text-cream/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">
-          {flipped ? "verso" : "vira →"}
-        </span>
-
-        {/* Texto sobre a foto, sem caixa */}
-        <div className="absolute inset-x-5 bottom-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-serif text-3xl leading-none text-cream [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]">{city.name}</h3>
-            <span className="text-[10px] uppercase tracking-[0.25em] text-cream/75">{city.country}</span>
-          </div>
-          <p className="mt-2 font-serif italic text-cream/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">{city.vibe}</p>
-          <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-cream/60">
-            {city.duration} · <span className="text-gold-soft">{ready ? "vira o postal →" : "em breve"}</span>
-          </p>
-        </div>
-      </article>
-
-      {/* BACK */}
-      <article
-        className="postcard-face postcard-back absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
-        style={{
-          background:
-            "oklch(0.20 0.05 318)",
-          backgroundImage:
-            "repeating-linear-gradient(135deg, oklch(0.82 0.14 78 / 0.045) 0 2px, transparent 2px 13px)",
-        }}
-      >
-        <div className="absolute inset-0 flex flex-col p-5">
-          <div className="flex items-start justify-between">
-            <span className="text-[9px] uppercase tracking-[0.35em] text-gold">
-              Mensagem · {city.name}
-            </span>
-          </div>
-          <p className="mt-2.5 font-hand text-[1.32rem] font-medium leading-snug text-cream">
-            {message}
-          </p>
-          <p className="mt-auto font-hand text-[1.12rem] text-cream/85">— O Postal</p>
-
-          <div className="mt-3.5 flex items-end justify-between border-t border-dashed border-gold/25 pt-3">
-            {ready && city.to ? (
-              <Link
-                to={city.to}
-                onClick={(e) => e.stopPropagation()}
-                className="gold-link inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em]"
-              >
-                Abrir roteiro <span aria-hidden>→</span>
-              </Link>
-            ) : (
-              <span className="text-[11px] uppercase tracking-[0.2em] text-cream/50">
-                Em breve
-              </span>
-            )}
-            {/* mini postmark */}
+          {/* Selo serrilhado */}
+          <div className="absolute left-3 top-3" style={{ transform: "rotate(-6deg)" }}>
             <div
-              className="flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-gold/70"
-              style={{ transform: "rotate(-10deg)" }}
+              className="flex h-[84px] w-[70px] flex-col items-center justify-between px-1 py-2 text-center"
+              style={{
+                background:
+                  "linear-gradient(150deg, color-mix(in oklch, var(--cream) 92%, transparent), color-mix(in oklch, var(--cream) 75%, transparent))",
+                WebkitMask:
+                  "radial-gradient(circle 3px at 7px 0, transparent 98%, #000 100%) top/14px 7px repeat-x, radial-gradient(circle 3px at 7px 100%, transparent 98%, #000 100%) bottom/14px 7px repeat-x, radial-gradient(circle 3px at 0 7px, transparent 98%, #000 100%) left/7px 14px repeat-y, radial-gradient(circle 3px at 100% 7px, transparent 98%, #000 100%) right/7px 14px repeat-y, linear-gradient(#000,#000) center/calc(100% - 14px) calc(100% - 14px) no-repeat",
+                mask: "radial-gradient(circle 3px at 7px 0, transparent 98%, #000 100%) top/14px 7px repeat-x, radial-gradient(circle 3px at 7px 100%, transparent 98%, #000 100%) bottom/14px 7px repeat-x, radial-gradient(circle 3px at 0 7px, transparent 98%, #000 100%) left/7px 14px repeat-y, radial-gradient(circle 3px at 100% 7px, transparent 98%, #000 100%) right/7px 14px repeat-y, linear-gradient(#000,#000) center/calc(100% - 14px) calc(100% - 14px) no-repeat",
+              }}
             >
-              <div className="flex h-[80%] w-[80%] flex-col items-center justify-center rounded-full border border-gold/80">
-                <span className="font-serif text-[8px] uppercase tracking-[0.2em] text-gold">{code}</span>
-                <span className="mt-0.5 text-[6.5px] uppercase tracking-[0.18em] text-gold/85">MMXXVI</span>
+              <span
+                aria-hidden
+                className="font-serif text-[11px] font-semibold uppercase leading-none tracking-[0.14em]"
+                style={{ color: "color-mix(in oklab, var(--terracotta) 70%, black)" }}
+              >
+                Postal
+              </span>
+              <span
+                className="font-serif text-[20px] font-bold leading-none tracking-[0.04em]"
+                style={{ color: "color-mix(in oklab, var(--terracotta) 88%, black)" }}
+              >
+                {code}
+              </span>
+              <span
+                className="whitespace-nowrap font-serif text-[11px] font-bold uppercase leading-none tracking-[0.03em]"
+                style={{ color: "color-mix(in oklab, var(--terracotta) 60%, black)" }}
+              >
+                {stampValue}
+              </span>
+            </div>
+          </div>
+
+          {/* Carimbo de tinta quando a pessoa já esteve na cidade */}
+          {visited && style && (
+            <div
+              className="pointer-events-none absolute mix-blend-screen"
+              style={STAMP_SPOT[city.slug] ?? { top: "10%", right: "4%" }}
+            >
+              <InkStamp
+                top={city.name}
+                center={visitStampLabel(city.dataVisita)}
+                sub={`${myStamps.length} paragens`}
+                motif={style.motif}
+                ink="var(--cream)"
+                shape={style.shape}
+                size={128}
+                rotate={-12 + seeded(city.slug) * 10}
+                title={`Carimbado: ${myStamps.length} paragens em ${city.name}`}
+              />
+            </div>
+          )}
+
+          {/* Flip hint — texto simples, sem pílula */}
+          <span
+            aria-hidden
+            className="absolute right-4 top-4 text-[11px] italic text-cream/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]"
+          >
+            {flipped ? "verso" : "vira →"}
+          </span>
+
+          {/* Texto sobre a foto, sem caixa */}
+          <div className="absolute inset-x-5 bottom-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="font-serif text-3xl leading-none text-cream [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]">
+                {city.name}
+              </h3>
+              <span className="text-[11px] uppercase tracking-[0.22em] text-cream/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+                {city.country}
+              </span>
+            </div>
+            <p className="mt-2 font-serif italic text-cream/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
+              {city.vibe}
+            </p>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-cream/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+              {city.duration} ·{" "}
+              <span className="text-gold-soft">{ready ? "vira o postal →" : "em breve"}</span>
+            </p>
+          </div>
+        </article>
+
+        {/* BACK */}
+        <article
+          className="postcard-face postcard-back absolute inset-0 overflow-hidden rounded-[3px] shadow-postal"
+          style={{
+            background: "color-mix(in oklch, var(--plum) 90%, black)",
+            backgroundImage:
+              "repeating-linear-gradient(135deg, color-mix(in oklch, var(--gold) 4.5%, transparent) 0 2px, transparent 2px 13px)",
+          }}
+        >
+          <div className="absolute inset-0 flex flex-col p-5">
+            <div className="flex items-start justify-between">
+              {/* Duas linhas curtas: o carimbo de tinta cai no canto direito. */}
+              <span
+                aria-hidden
+                className="text-[11px] uppercase leading-snug tracking-[0.3em] text-gold"
+              >
+                Mensagem
+                <br />
+                {city.name}
+              </span>
+            </div>
+            <p
+              aria-hidden
+              className="mt-2.5 font-hand text-[1.32rem] font-medium leading-snug text-cream"
+            >
+              {message}
+            </p>
+            <p aria-hidden className="mt-auto font-hand text-[1.12rem] text-cream/85">
+              — O Postal
+            </p>
+
+            <div className="mt-3.5 flex items-end justify-between border-t border-dashed border-gold/25 pt-3">
+              {ready && city.to ? (
+                /* O link "Abrir roteiro" fica fora do postal que roda; aqui só se guarda o lugar. */
+                <span aria-hidden />
+              ) : (
+                <span className="text-[11px] uppercase tracking-[0.2em] text-cream/85">
+                  Em breve
+                </span>
+              )}
+              {/* mini postmark */}
+              <div
+                aria-hidden
+                className="flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-gold/70"
+                style={{ transform: "rotate(-10deg)" }}
+              >
+                <div className="flex h-[80%] w-[80%] flex-col items-center justify-center rounded-full border border-gold/80">
+                  <span className="font-serif text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-gold">
+                    {code}
+                  </span>
+                  <span className="stamp-micro mt-0.5 uppercase tracking-[0.18em] text-gold/85">
+                    MMXXVI
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* INK STAMP que aparece ao virar */}
-        {flipped && (
-          <div
-            className="pointer-events-none absolute right-3.5 top-3.5"
-            style={{ animation: "stampPress .7s cubic-bezier(.2,.9,.3,1) forwards" }}
-          >
-            <div
-              className="rounded-md px-2.5 py-1.5 font-serif text-sm font-bold uppercase tracking-[0.18em] opacity-90"
-              style={{
-                border: `2.5px solid ${stampInk}`,
-                color: stampInk,
-                transform: "rotate(-12deg)",
-                boxShadow: `inset 0 0 0 1px ${stampInk}`,
-              }}
-            >
-              {stampValue}
+          {/* INK STAMP que aparece ao virar */}
+          {flipped && (
+            <div aria-hidden className="stamp-press pointer-events-none absolute right-3.5 top-3.5">
+              <div
+                className="rounded-md px-2.5 py-1.5 font-serif text-sm font-bold uppercase tracking-[0.18em] opacity-90"
+                style={{
+                  border: `2.5px solid ${stampInk}`,
+                  color: stampInk,
+                  transform: "rotate(-12deg)",
+                  boxShadow: `inset 0 0 0 1px ${stampInk}`,
+                }}
+              >
+                {stampValue}
+              </div>
             </div>
-          </div>
-        )}
-      </article>
+          )}
+        </article>
+      </div>
 
-      <style>{`@keyframes stampPress{0%{transform:scale(2.6) rotate(-26deg);opacity:0;filter:blur(2px)}55%{opacity:1}70%{transform:scale(.92) rotate(-10deg)}100%{transform:scale(1) rotate(-12deg);opacity:.92;filter:blur(0)}}`}</style>
+      {/* Botão nativo que vira o postal; o recado e o link são irmãos, nunca filhos. */}
+      <button
+        type="button"
+        aria-pressed={flipped}
+        aria-label={`Virar postal de ${city.name}`}
+        onClick={onToggle}
+        className="absolute inset-0 cursor-pointer rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      />
+
+      <p className="sr-only" aria-live="polite">
+        {flipped ? `Recado de ${city.name}: ${message} — O Postal. ${stampValue}.` : ""}
+      </p>
+
+      {ready && city.to && (
+        <Link
+          to={city.to}
+          tabIndex={flipped ? 0 : -1}
+          aria-hidden={flipped ? undefined : true}
+          className={`postcard-open gold-link absolute bottom-5 left-5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] ${
+            flipped ? "is-visible" : ""
+          }`}
+        >
+          Abrir roteiro<span className="sr-only"> de {city.name}</span> <span aria-hidden>→</span>
+        </Link>
+      )}
     </div>
   );
 }
@@ -620,10 +706,22 @@ function PostcardFlip({
 /* ---------------- HOW IT WORKS (carta) ---------------- */
 
 const STEPS: { title: string; body: string }[] = [
-  { title: "Escolhes a cidade.", body: "Viras o postal e abres o roteiro. Não pedimos email nem conta." },
-  { title: "Levas o roteiro no bolso.", body: "Dias, horários e mapa. Os horários são sugestões — atrasa-te à vontade." },
-  { title: "Vais aos sítios que valem.", body: "Só escrevemos sobre o que comemos e caminhámos. Ninguém nos paga para pôr lá nada." },
-  { title: "Na rua, ligas o modo de rua.", body: "Uma paragem de cada vez, letra grande, e um carimbo no teu passaporte por cada sítio onde estiveste." },
+  {
+    title: "Escolhes a cidade.",
+    body: "Viras o postal e abres o roteiro. Não pedimos email nem conta.",
+  },
+  {
+    title: "Levas o roteiro no bolso.",
+    body: "Dias, horários e mapa. Os horários são sugestões — atrasa-te à vontade.",
+  },
+  {
+    title: "Vais aos sítios que valem.",
+    body: "Só escrevemos sobre o que comemos e caminhámos. Ninguém nos paga para pôr lá nada.",
+  },
+  {
+    title: "Na rua, ligas o modo de rua.",
+    body: "Uma paragem de cada vez, letra grande, e um carimbo no teu passaporte por cada sítio onde estiveste.",
+  },
 ];
 
 function HowItWorks() {
@@ -646,7 +744,10 @@ function HowItWorks() {
               <span
                 aria-hidden
                 className="shrink-0 font-serif text-5xl leading-none md:text-7xl"
-                style={{ color: "transparent", WebkitTextStroke: "1px color-mix(in oklab, var(--gold) 55%, transparent)" }}
+                style={{
+                  color: "transparent",
+                  WebkitTextStroke: "1px color-mix(in oklab, var(--gold) 55%, transparent)",
+                }}
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -673,7 +774,8 @@ function About() {
       <div className="mx-auto max-w-3xl border-t border-gold/25 pt-12 text-center md:pt-16">
         <p className="mb-5 text-[11px] uppercase tracking-[0.35em] text-gold/80">Quem escreve</p>
         <p className="font-serif text-2xl italic leading-snug text-cream/90 md:text-4xl">
-          Viajamos devagar e voltamos com cadernos cheios. O que não valeu a pena fica de fora — o resto vem parar aqui.
+          Viajamos devagar e voltamos com cadernos cheios. O que não valeu a pena fica de fora — o
+          resto vem parar aqui.
         </p>
         <AuthorBlock />
         <p className="mt-10 font-hand text-2xl text-gold-soft">— Um abraço, O Postal</p>

@@ -5,7 +5,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CITIES } from "@/data/cities";
 import { STAMP_STOPS, type StampStop } from "@/data/stamp-stops";
-import { type Stamp, compressPhoto, setStampPhoto, stampWithPhoto, setStampCaption, addCityPhoto, removeCityPhoto, CITY_PHOTOS_MAX } from "@/lib/passport";
+import {
+  type Stamp,
+  compressPhoto,
+  setStampPhoto,
+  stampWithPhoto,
+  setStampCaption,
+  addCityPhoto,
+  removeCityPhoto,
+  CITY_PHOTOS_MAX,
+} from "@/lib/passport";
 import { usePassport } from "@/hooks/use-passport";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { Passport } from "@/lib/passport";
@@ -39,45 +48,86 @@ function XmasPage({ p }: { p: Passport }) {
         color: "var(--ink)",
       }}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-2 border" style={{ borderColor: "color-mix(in oklab, var(--foil-mid) 75%, transparent)" }} />
-      <div aria-hidden className="pointer-events-none absolute inset-[11px] border" style={{ borderColor: "color-mix(in oklab, var(--foil-mid) 40%, transparent)" }} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-2 border"
+        style={{ borderColor: "color-mix(in oklab, var(--foil-mid) 75%, transparent)" }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-[11px] border"
+        style={{ borderColor: "color-mix(in oklab, var(--foil-mid) 40%, transparent)" }}
+      />
       <div className="relative flex items-baseline justify-between text-[10px] uppercase tracking-[0.3em] opacity-70">
         <span>Vistos · Natal</span>
         <span>{XMAS_SEASON}</span>
       </div>
       <div className="mt-1 h-px opacity-30" style={{ background: "var(--ink)" }} />
-      <p className="mt-4 font-serif text-4xl leading-none" style={{ color: "var(--stamp-natal)" }}>Natal</p>
-      <p className="mt-1 text-[11px] uppercase tracking-[0.25em] opacity-70">Edição rara · só nos mercados ❄</p>
-      <p className="mt-3 font-serif text-sm italic opacity-80">{got ? `${got} de 3 mercados carimbados` : "Só se carimba dentro dos mercados"}</p>
+      <p className="mt-4 font-serif text-4xl leading-none" style={{ color: "var(--stamp-natal)" }}>
+        Natal
+      </p>
+      <p className="mt-1 text-[11px] uppercase tracking-[0.25em] opacity-70">
+        Edição rara · só nos mercados ❄
+      </p>
+      <p className="mt-3 font-serif text-sm italic opacity-80">
+        {got ? `${got} de 3 mercados carimbados` : "Só se carimba dentro dos mercados"}
+      </p>
       <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
         {XMAS_PAGE.map((c, i) => {
           const s = p[c.slug]?.natal?.[XMAS_SEASON];
-          const cls = "flex w-[38%] flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
+          const cls =
+            "flex w-[38%] flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
           const inner = (
             <>
-              <XmasStamp slug={c.slug} city={c.city} at={s?.at} rotate={s ? [-9, 7, -4][i] : 0} className="w-full" />
+              <XmasStamp
+                slug={c.slug}
+                city={c.city}
+                at={s?.at}
+                rotate={s ? [-9, 7, -4][i] : 0}
+                className="w-full"
+              />
               <span className="mt-1 font-serif text-base leading-tight">{c.city}</span>
-              <span className="max-w-full truncate text-[9px] uppercase tracking-[0.16em] opacity-60">{s ? s.market : "por carimbar"}</span>
+              <span className="max-w-full truncate text-[9px] uppercase tracking-[0.16em] opacity-60">
+                {s ? s.market : "por carimbar"}
+              </span>
             </>
           );
           return s ? (
-            <button key={c.slug} type="button" onClick={() => setView(c.slug)} className={cls} aria-label={`Natal em ${c.city}, carimbado em ${s.market}. Ver em grande`}>
+            <button
+              key={c.slug}
+              type="button"
+              onClick={() => setView(c.slug)}
+              className={cls}
+              aria-label={`Natal em ${c.city}, carimbado em ${s.market}. Ver em grande`}
+            >
               {inner}
             </button>
           ) : (
-            <Link key={c.slug} to="/mercados-de-natal/$cidade" params={{ cidade: c.slug }} aria-label={`Natal em ${c.city}, por carimbar`} className={cls}>
+            <Link
+              key={c.slug}
+              to="/mercados-de-natal/$cidade"
+              params={{ cidade: c.slug }}
+              aria-label={`Natal em ${c.city}, por carimbar`}
+              className={cls}
+            >
               {inner}
             </Link>
           );
         })}
       </div>
       {vc && vs && (
-        <XmasStampViewer open onOpenChange={(o) => !o && setView(null)} slug={vc.slug} city={vc.city} at={vs.at} market={vs.market} />
+        <XmasStampViewer
+          open
+          onOpenChange={(o) => !o && setView(null)}
+          slug={vc.slug}
+          city={vc.city}
+          at={vs.at}
+          market={vs.market}
+        />
       )}
     </div>
   );
 }
-
 
 function Cover() {
   return (
@@ -89,16 +139,30 @@ function Cover() {
         color: "var(--gold)",
       }}
     >
-      <div className="absolute inset-3 border" style={{ borderColor: "color-mix(in oklab, var(--gold) 45%, transparent)" }} />
+      <div
+        className="absolute inset-3 border"
+        style={{ borderColor: "color-mix(in oklab, var(--gold) 45%, transparent)" }}
+      />
       <p className="relative text-[11px] uppercase tracking-[0.5em]">República dos Postais</p>
       <div className="relative">
         <svg viewBox="0 0 120 120" width="110" aria-hidden className="mx-auto">
           <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeWidth="2" />
-          <ellipse cx="60" cy="60" rx="22" ry="52" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <ellipse
+            cx="60"
+            cy="60"
+            rx="22"
+            ry="52"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
           <line x1="8" x2="112" y1="60" y2="60" stroke="currentColor" strokeWidth="1.2" />
           <path d="M14 38 H106 M14 82 H106" stroke="currentColor" strokeWidth="1" />
         </svg>
-        <h3 className="mt-6 font-serif text-4xl tracking-[0.1em] sm:text-5xl" style={{ textShadow: "0 1px 0 color-mix(in oklab, black 50%, transparent)" }}>
+        <h3
+          className="mt-6 font-serif text-4xl tracking-[0.1em] sm:text-5xl"
+          style={{ textShadow: "0 1px 0 color-mix(in oklab, black 50%, transparent)" }}
+        >
           PASSAPORTE
         </h3>
         <p className="mt-2 font-serif text-lg italic opacity-80">Passport · Passeport</p>
@@ -108,11 +172,31 @@ function Cover() {
   );
 }
 
-function CityPage({ slug, p, n, total, onOpen, onSeal }: { slug: string; p: Passport; n: number; total: number; onOpen: (o: Open) => void; onSeal: (slug: string) => void }) {
+function CityPage({
+  slug,
+  p,
+  n,
+  total,
+  onOpen,
+  onSeal,
+}: {
+  slug: string;
+  p: Passport;
+  n: number;
+  total: number;
+  onOpen: (o: Open) => void;
+  onSeal: (slug: string) => void;
+}) {
   const city = CITIES.find((c) => c.slug === slug)!;
   const cp = p[slug];
-  const style = STAMP_STYLE[slug] ?? { shape: "circle" as const, motif: "✦", code: slug.slice(0, 3).toUpperCase() };
-  const entries = cp ? Object.entries(cp.stamps).sort((a, b) => a[1].at.localeCompare(b[1].at)) : [];
+  const style = STAMP_STYLE[slug] ?? {
+    shape: "circle" as const,
+    motif: "✦",
+    code: slug.slice(0, 3).toUpperCase(),
+  };
+  const entries = cp
+    ? Object.entries(cp.stamps).sort((a, b) => a[1].at.localeCompare(b[1].at))
+    : [];
   const ink = inkFor(slug);
   const confirmed = entries.filter(([, s]) => s.verified).length;
   const xs = isXmasSlug(slug) ? cp?.natal?.[XMAS_SEASON] : undefined;
@@ -139,35 +223,57 @@ function CityPage({ slug, p, n, total, onOpen, onSeal }: { slug: string; p: Pass
           <p className="font-serif text-4xl leading-none">{city.name}</p>
           <p className="mt-1 text-[11px] uppercase tracking-[0.25em] opacity-70">{city.country}</p>
           <p className="mt-3 font-serif text-sm italic opacity-80">
-            {entries.length ? `${entries.length} de ${cp!.total} carimbos · ${confirmed} confirmadas` : "Por carimbar"}
+            {entries.length
+              ? `${entries.length} de ${cp!.total} carimbos · ${confirmed} confirmadas`
+              : "Por carimbar"}
           </p>
-          {isXmasSlug(slug) && (xs ? (
-            <button
-              type="button"
-              onClick={() => setXview(true)}
-              aria-label={`Carimbo de Natal de ${city.name}, ganho no mercado de ${xs.market}. Ver em grande`}
-              className="mt-3 flex w-full max-w-[210px] items-center gap-2.5 rounded-sm text-left transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]"
-            >
-              <XmasStamp slug={slug as XmasSlug} city={city.name} at={xs.at} rotate={-3} className="w-[42px] shrink-0" />
-              <span className="min-w-0">
-                <span className="block text-[8px] uppercase tracking-[0.26em] opacity-70">Edição de Natal · rara</span>
-                <span className="block truncate font-serif text-sm italic">{xs.market} · {stampDate(xs.at)}</span>
-              </span>
-            </button>
-          ) : (
-            <Link
-              to="/mercados-de-natal/$cidade"
-              params={{ cidade: slug as XmasSlug }}
-              aria-label={`Carimbo de Natal de ${city.name}, por carimbar. Ver os mercados de Natal`}
-              className="mt-3 flex w-full max-w-[210px] items-center gap-2.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]"
-            >
-              <XmasStamp slug={slug as XmasSlug} city={city.name} className="w-[42px] shrink-0" still />
-              <span className="min-w-0">
-                <span className="block text-[8px] uppercase tracking-[0.26em] opacity-70">Edição de Natal · rara</span>
-                <span className="block truncate font-serif text-sm italic opacity-75">Só se ganha no mercado</span>
-              </span>
-            </Link>
-          ))}
+          {isXmasSlug(slug) &&
+            (xs ? (
+              <button
+                type="button"
+                onClick={() => setXview(true)}
+                aria-label={`Carimbo de Natal de ${city.name}, ganho no mercado de ${xs.market}. Ver em grande`}
+                className="mt-3 flex w-full max-w-[210px] items-center gap-2.5 rounded-sm text-left transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]"
+              >
+                <XmasStamp
+                  slug={slug as XmasSlug}
+                  city={city.name}
+                  at={xs.at}
+                  rotate={-3}
+                  className="w-[42px] shrink-0"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[11px] uppercase leading-tight tracking-[0.1em] opacity-80">
+                    Edição de Natal · rara
+                  </span>
+                  <span className="block truncate font-serif text-sm italic">
+                    {xs.market} · {stampDate(xs.at)}
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <Link
+                to="/mercados-de-natal/$cidade"
+                params={{ cidade: slug as XmasSlug }}
+                aria-label={`Carimbo de Natal de ${city.name}, por carimbar. Ver os mercados de Natal`}
+                className="mt-3 flex w-full max-w-[210px] items-center gap-2.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]"
+              >
+                <XmasStamp
+                  slug={slug as XmasSlug}
+                  city={city.name}
+                  className="w-[42px] shrink-0"
+                  still
+                />
+                <span className="min-w-0">
+                  <span className="block text-[11px] uppercase leading-tight tracking-[0.1em] opacity-80">
+                    Edição de Natal · rara
+                  </span>
+                  <span className="block truncate font-serif text-sm italic opacity-75">
+                    Só se ganha no mercado
+                  </span>
+                </span>
+              </Link>
+            ))}
         </div>
         <button
           type="button"
@@ -184,7 +290,9 @@ function CityPage({ slug, p, n, total, onOpen, onSeal }: { slug: string; p: Pass
           />
           {entries.length < 3 && (
             <p className="mt-1 max-w-[11ch] text-center text-[10px] uppercase tracking-[0.18em] opacity-60">
-              {entries.length === 0 ? "3 carimbos para colar" : `faltam ${3 - entries.length} para colar`}
+              {entries.length === 0
+                ? "3 carimbos para colar"
+                : `faltam ${3 - entries.length} para colar`}
             </p>
           )}
         </button>
@@ -201,7 +309,9 @@ function CityPage({ slug, p, n, total, onOpen, onSeal }: { slug: string; p: Pass
               onClick={() => onOpen({ slug, stop: st, stamp: s })}
               aria-label={`${st.label}${s ? ", carimbado" : ", por carimbar"}. Ver carimbo`}
               className="flex justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]"
-              style={{ transform: `translate(${(r - 0.5) * 12}px, ${(seeded(st.title + "y") - 0.5) * 10}px)` }}
+              style={{
+                transform: `translate(${(r - 0.5) * 12}px, ${(seeded(st.title + "y") - 0.5) * 10}px)`,
+              }}
             >
               <InkStamp
                 top={st.label.length > 16 ? `${st.label.slice(0, 15).trim()}…` : st.label}
@@ -222,7 +332,14 @@ function CityPage({ slug, p, n, total, onOpen, onSeal }: { slug: string; p: Pass
       </div>
 
       {xs && (
-        <XmasStampViewer open={xview} onOpenChange={(o) => !o && setXview(false)} slug={slug as XmasSlug} city={city.name} at={xs.at} market={xs.market} />
+        <XmasStampViewer
+          open={xview}
+          onOpenChange={(o) => !o && setXview(false)}
+          slug={slug as XmasSlug}
+          city={city.name}
+          at={xs.at}
+          market={xs.market}
+        />
       )}
     </div>
   );
@@ -264,47 +381,92 @@ function PhotoPick({ label, onFile }: { label: string; onFile: (dataUrl: string)
   );
 }
 
-function MemoryCaption({ slug, title, place, city, photo, saved }: { slug: string; title: string; place: string; city: string; photo: string; saved?: string }) {
+function MemoryCaption({
+  slug,
+  title,
+  place,
+  city,
+  photo,
+  saved,
+}: {
+  slug: string;
+  title: string;
+  place: string;
+  city: string;
+  photo: string;
+  saved?: string;
+}) {
   const suggest = useServerFn(suggestCaption);
   const [text, setText] = useState(saved ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [elements, setElements] = useState<string[]>([]);
   const ask = async () => {
-    setBusy(true); setErr(null);
+    setBusy(true);
+    setErr(null);
     try {
       const r = await suggest({ data: { image: photo, place, city } });
       if (r.error) setErr(r.error);
-      else { setText(r.caption); setElements(r.elements); }
-    } catch { setErr("Não foi possível sugerir uma legenda."); }
-    finally { setBusy(false); }
+      else {
+        setText(r.caption);
+        setElements(r.elements);
+      }
+    } catch {
+      setErr("Não foi possível sugerir uma legenda.");
+    } finally {
+      setBusy(false);
+    }
   };
   // Primeira vez que a fotografia aparece sem legenda: sugere logo uma.
-  useEffect(() => { if (!saved) void ask(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!saved) void ask();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const dirty = text.trim() !== (saved ?? "");
   return (
     <div className="mt-4 text-left">
       {elements.length > 0 && (
-        <p className="text-[10px] uppercase tracking-[0.2em] opacity-60">Na fotografia · {elements.join(" · ")}</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] opacity-60">
+          Na fotografia · {elements.join(" · ")}
+        </p>
       )}
-      <label className="sr-only" htmlFor={`cap-${title}`}>Legenda da memória</label>
+      <label className="sr-only" htmlFor={`cap-${title}`}>
+        Legenda da memória
+      </label>
       <textarea
         id={`cap-${title}`}
         value={busy && !text ? "" : text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={busy ? "A olhar para a tua fotografia…" : "Escreve uma legenda para esta memória"}
+        placeholder={
+          busy ? "A olhar para a tua fotografia…" : "Escreve uma legenda para esta memória"
+        }
         rows={2}
         maxLength={160}
         className="mt-2 w-full resize-none border-0 border-b bg-transparent py-2 font-serif text-lg italic leading-snug outline-none focus:border-[color:var(--gold)]"
-        style={{ borderColor: "color-mix(in oklab, var(--ink) 30%, transparent)", fontSize: "16px" }}
+        style={{
+          borderColor: "color-mix(in oklab, var(--ink) 30%, transparent)",
+          fontSize: "16px",
+        }}
       />
-      {err && <p className="mt-1 text-xs" role="alert">{err}</p>}
+      {err && (
+        <p className="mt-1 text-xs" role="alert">
+          {err}
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-        <button type="button" onClick={ask} disabled={busy} className="min-h-11 underline decoration-[color:var(--gold)] underline-offset-4 disabled:opacity-50">
+        <button
+          type="button"
+          onClick={ask}
+          disabled={busy}
+          className="min-h-11 underline decoration-[color:var(--gold)] underline-offset-4 disabled:opacity-50"
+        >
           {busy ? "A sugerir…" : text ? "Outra sugestão" : "Sugerir legenda"}
         </button>
         {dirty && text.trim() && (
-          <button type="button" onClick={() => setStampCaption(slug, title, text)} className="min-h-11 font-medium underline decoration-[color:var(--gold)] decoration-2 underline-offset-4">
+          <button
+            type="button"
+            onClick={() => setStampCaption(slug, title, text)}
+            className="min-h-11 font-medium underline decoration-[color:var(--gold)] decoration-2 underline-offset-4"
+          >
             Guardar legenda
           </button>
         )}
@@ -342,18 +504,29 @@ export function StampPreview({ open, onClose }: { open: Open | null; onClose: ()
                 tier={open.stamp?.verified ? "verified" : "plain"}
               />
             </div>
-            <DialogTitle className="mt-4 font-serif text-3xl font-normal">{open.stop.label}</DialogTitle>
-            <DialogDescription className="font-serif text-base italic" style={{ color: "var(--ink)" }}>
+            <DialogTitle className="mt-4 font-serif text-3xl font-normal">
+              {open.stop.label}
+            </DialogTitle>
+            <DialogDescription
+              className="font-serif text-base italic"
+              style={{ color: "var(--ink)" }}
+            >
               {city.name} ·{" "}
               {open.stamp
                 ? `${new Date(open.stamp.at).toLocaleString("pt-PT", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} · ${open.stamp.via === "photo" ? "confirmado por fotografia" : open.stamp.verified ? "confirmado no local" : "sem confirmação"}`
                 : "por carimbar — abre o modo de rua quando lá estiveres"}
             </DialogDescription>
             {open.stamp?.photo && (
-              <p className="mt-5 text-[10px] uppercase tracking-[0.3em] opacity-70">A tua memória</p>
+              <p className="mt-5 text-[10px] uppercase tracking-[0.3em] opacity-70">
+                A tua memória
+              </p>
             )}
             {open.stamp?.photo && (
-              <img src={open.stamp.photo} alt={`A tua fotografia em ${open.stop.label}`} className="mx-auto mt-5 w-full max-w-[16rem] rotate-1 border-[8px] border-[color:var(--cream)] shadow-md" />
+              <img
+                src={open.stamp.photo}
+                alt={`A tua fotografia em ${open.stop.label}`}
+                className="mx-auto mt-5 w-full max-w-[16rem] rotate-1 border-[8px] border-[color:var(--cream)] shadow-md"
+              />
             )}
             {open.stamp?.photo && (
               <MemoryCaption
@@ -375,10 +548,14 @@ export function StampPreview({ open, onClose }: { open: Open | null; onClose: ()
               </div>
             )}
             {!open.stamp && (
-              <div className="mt-6 border-t pt-5" style={{ borderColor: "color-mix(in oklab, var(--ink) 20%, transparent)" }}>
+              <div
+                className="mt-6 border-t pt-5"
+                style={{ borderColor: "color-mix(in oklab, var(--ink) 20%, transparent)" }}
+              >
                 <p className="font-serif text-lg">Já lá estiveste?</p>
                 <p className="mt-1 text-sm opacity-75">
-                  Junta uma fotografia tua da viagem. A fotografia é a prova — o carimbo fica confirmado.
+                  Junta uma fotografia tua da viagem. A fotografia é a prova — o carimbo fica
+                  confirmado.
                 </p>
                 <PhotoPick
                   label="Carimbar com uma fotografia minha"
@@ -410,10 +587,21 @@ export function SealPreview({ slug, onClose }: { slug: string | null; onClose: (
         {slug && city && (
           <>
             <div className="flex justify-center">
-              <BadgeSeal title={city.name} glyph={style?.motif ?? "✦"} earned={earned} size={250} onPaper />
+              <BadgeSeal
+                title={city.name}
+                glyph={style?.motif ?? "✦"}
+                earned={earned}
+                size={250}
+                onPaper
+              />
             </div>
-            <DialogTitle className="mt-4 font-serif text-3xl font-normal">Selo de {city.name}</DialogTitle>
-            <DialogDescription className="font-serif text-base italic" style={{ color: "var(--ink)" }}>
+            <DialogTitle className="mt-4 font-serif text-3xl font-normal">
+              Selo de {city.name}
+            </DialogTitle>
+            <DialogDescription
+              className="font-serif text-base italic"
+              style={{ color: "var(--ink)" }}
+            >
               {earned
                 ? `Colado · ${count} de ${cp!.total} carimbos`
                 : count === 0
@@ -424,11 +612,21 @@ export function SealPreview({ slug, onClose }: { slug: string | null; onClose: (
               <>
                 {photos.length > 0 && (
                   <>
-                    <p className="mt-6 text-[10px] uppercase tracking-[0.3em] opacity-70">Memórias de {city.name}</p>
+                    <p className="mt-6 text-[10px] uppercase tracking-[0.3em] opacity-70">
+                      Memórias de {city.name}
+                    </p>
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       {photos.map((ph, i) => (
-                        <figure key={i} className="relative" style={{ transform: `rotate(${(seeded(slug + i) - 0.5) * 6}deg)` }}>
-                          <img src={ph} alt={`Memória ${i + 1} de ${city.name}`} className="aspect-square w-full border-[6px] border-[color:var(--cream)] object-cover shadow-md" />
+                        <figure
+                          key={i}
+                          className="relative"
+                          style={{ transform: `rotate(${(seeded(slug + i) - 0.5) * 6}deg)` }}
+                        >
+                          <img
+                            src={ph}
+                            alt={`Memória ${i + 1} de ${city.name}`}
+                            className="aspect-square w-full border-[6px] border-[color:var(--cream)] object-cover shadow-md"
+                          />
                           <button
                             type="button"
                             onClick={() => removeCityPhoto(slug, i)}
@@ -445,11 +643,15 @@ export function SealPreview({ slug, onClose }: { slug: string | null; onClose: (
                 )}
                 {photos.length < CITY_PHOTOS_MAX ? (
                   <PhotoPick
-                    label={photos.length ? "Juntar mais uma fotografia" : "Juntar fotografias da viagem"}
+                    label={
+                      photos.length ? "Juntar mais uma fotografia" : "Juntar fotografias da viagem"
+                    }
                     onFile={(d) => addCityPhoto(slug, d)}
                   />
                 ) : (
-                  <p className="mt-5 text-xs italic opacity-70">Máximo de {CITY_PHOTOS_MAX} memórias por cidade.</p>
+                  <p className="mt-5 text-xs italic opacity-70">
+                    Máximo de {CITY_PHOTOS_MAX} memórias por cidade.
+                  </p>
                 )}
               </>
             )}
@@ -476,7 +678,12 @@ export function PassportBook({ p }: { p: Passport }) {
     setPage(n);
   };
   const current = pages[page];
-  const label = current === "cover" ? "Capa" : current === "natal" ? "Natal" : CITIES.find((c) => c.slug === current)?.name;
+  const label =
+    current === "cover"
+      ? "Capa"
+      : current === "natal"
+        ? "Natal"
+        : CITIES.find((c) => c.slug === current)?.name;
 
   return (
     <div className="mx-auto w-full max-w-[400px]">
@@ -501,8 +708,14 @@ export function PassportBook({ p }: { p: Passport }) {
         aria-label={`Passaporte, página ${page + 1} de ${pages.length}: ${label}`}
       >
         {/* páginas por baixo, a dar espessura */}
-        <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-r-md" style={{ background: "var(--passport-paper-shade)" }} />
-        <div className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-r-md" style={{ background: "var(--passport-paper)" }} />
+        <div
+          className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-r-md"
+          style={{ background: "var(--passport-paper-shade)" }}
+        />
+        <div
+          className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-r-md"
+          style={{ background: "var(--passport-paper)" }}
+        />
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
             key={current}
@@ -510,16 +723,39 @@ export function PassportBook({ p }: { p: Passport }) {
             className="absolute inset-0 overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)]"
             style={{ transformOrigin: "left center" }}
             variants={{
-              enter: (d: number) => (reduce ? { opacity: 0 } : d > 0 ? { rotateY: 0, x: 40, opacity: 0 } : { rotateY: -80, x: 0, opacity: 0 }),
+              enter: (d: number) =>
+                reduce
+                  ? { opacity: 0 }
+                  : d > 0
+                    ? { rotateY: 0, x: 40, opacity: 0 }
+                    : { rotateY: -80, x: 0, opacity: 0 },
               center: { rotateY: 0, x: 0, opacity: 1 },
-              exit: (d: number) => (reduce ? { opacity: 0 } : d > 0 ? { rotateY: -95, x: 0, opacity: 0, zIndex: 2 } : { rotateY: 0, x: 40, opacity: 0 }),
+              exit: (d: number) =>
+                reduce
+                  ? { opacity: 0 }
+                  : d > 0
+                    ? { rotateY: -95, x: 0, opacity: 0, zIndex: 2 }
+                    : { rotateY: 0, x: 40, opacity: 0 },
             }}
             initial="enter"
             animate="center"
             exit="exit"
             transition={{ duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }}
           >
-            {current === "cover" ? <Cover /> : current === "natal" ? <XmasPage p={p} /> : <CityPage slug={current} p={p} n={page} total={cities.length} onOpen={setOpenStamp} onSeal={setOpenSeal} />}
+            {current === "cover" ? (
+              <Cover />
+            ) : current === "natal" ? (
+              <XmasPage p={p} />
+            ) : (
+              <CityPage
+                slug={current}
+                p={p}
+                n={page}
+                total={cities.length}
+                onOpen={setOpenStamp}
+                onSeal={setOpenSeal}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -552,10 +788,18 @@ export function PassportBook({ p }: { p: Passport }) {
             key={pg}
             type="button"
             onClick={() => go(i)}
-            aria-label={pg === "cover" ? "Capa" : pg === "natal" ? "Natal" : CITIES.find((c) => c.slug === pg)?.name}
+            aria-label={
+              pg === "cover"
+                ? "Capa"
+                : pg === "natal"
+                  ? "Natal"
+                  : CITIES.find((c) => c.slug === pg)?.name
+            }
             className="grid h-6 w-5 place-items-center"
           >
-            <span className={`block h-1 rounded-full transition-all ${i === page ? "w-4 bg-gold" : "w-1 bg-cream/35"}`} />
+            <span
+              className={`block h-1 rounded-full transition-all ${i === page ? "w-4 bg-gold" : "w-1 bg-cream/35"}`}
+            />
           </button>
         ))}
       </div>
