@@ -116,34 +116,6 @@ export function CityMarkets({ c }: { c: XmasCity }) {
           {c.stay.label} →
         </a>
       </div>
-
-      {c.fontes && (
-        <div className="mt-12 border-t border-gold/25 pt-8">
-          <h2 className="text-[11px] uppercase tracking-[0.3em] text-gold/80">Fontes e opiniões</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-cream/75">
-            Datas, horários e preços das atrações vêm do organizador. As recomendações do Reddit,
-            dos fóruns e das críticas são experiências de outras pessoas, não garantias para esta
-            edição.
-          </p>
-          <ul className="mt-5 grid list-none gap-x-8 gap-y-3 p-0 md:grid-cols-2">
-            {c.fontes.map((f) => (
-              <li key={f.url}>
-                <a
-                  href={f.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center py-2 text-sm leading-snug text-cream underline decoration-gold/40 underline-offset-4 hover:text-gold hover:decoration-gold"
-                >
-                  <span className="mr-2 shrink-0 text-[11px] uppercase tracking-[0.12em] text-gold/80">
-                    {f.tipo}
-                  </span>
-                  {f.label} ↗
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </>
   );
 }

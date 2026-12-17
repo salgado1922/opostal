@@ -1,5 +1,5 @@
 // Mercados de Natal 2026 — dados confirmados em fontes oficiais/locais.
-// Fontes listadas por cidade e em SOURCES. Não acrescentar nada sem fonte.
+// Fontes gerais em SOURCES. Não acrescentar nada sem fonte.
 import natalVienaRathaus from "@/assets/natal/natal-viena-rathaus.jpg.asset.json";
 import natalVienaCoracoes from "@/assets/natal/natal-viena-coracoes.jpg.asset.json";
 import natalPragaArvore from "@/assets/natal/natal-praga-arvore.jpg.asset.json";
@@ -57,11 +57,6 @@ export type Market = {
   horario?: string;
   nota: string;
 };
-export type Fonte = {
-  tipo: "Oficial" | "Guia" | "Reddit" | "Fórum" | "Críticas";
-  label: string;
-  url: string;
-};
 export type XmasCity = {
   slug: "viena" | "praga" | "budapeste" | "bruxelas";
   city: string;
@@ -76,7 +71,6 @@ export type XmasCity = {
   stay: { label: string; href: string };
   fotos: XmasPhoto[];
   og?: string;
-  fontes?: Fonte[];
   updated?: string;
 };
 
@@ -521,53 +515,6 @@ export const XMAS_CITIES: XmasCity[] = [
           licenca: "CC BY-SA 4.0 · recorte e redimensionamento",
           url: "https://commons.wikimedia.org/wiki/File:Bruxelles_-_Plaisir_d%27hiver_03.jpg",
         },
-      },
-    ],
-    fontes: [
-      {
-        tipo: "Oficial",
-        label: "Winter Wonders — datas, horários e transportes",
-        url: "https://www.winterwonders.be/en/practical-info",
-      },
-      {
-        tipo: "Oficial",
-        label: "Programa e preços das atrações 2026",
-        url: "https://www.winterwonders.be/en/to-do",
-      },
-      {
-        tipo: "Oficial",
-        label: "Cidade de Bruxelas — edição dos 25 anos",
-        url: "https://www.bruxelles.be/plaisirs-dhiver",
-      },
-      {
-        tipo: "Guia",
-        label: "Voyage Toi — percurso e experiência local em dezembro de 2026",
-        url: "https://voyage-toi.com/marche-de-noel-bruxelles-balade/",
-      },
-      {
-        tipo: "Guia",
-        label: "FoodTour — estimativa de orçamento para comida",
-        url: "https://www.foodtour.info/brussels-christmas-market-food-guide-2026/",
-      },
-      {
-        tipo: "Reddit",
-        label: "r/brussels — bancas, vinho quente e artesanato recomendados",
-        url: "https://www.reddit.com/r/brussels/comments/1pbew9y/plaisirs_dhiver_tips/",
-      },
-      {
-        tipo: "Reddit",
-        label: "r/brussels — relato das multidões ao fim de semana",
-        url: "https://www.reddit.com/r/brussels/comments/1pmbyvo/whatever_you_read_here_brussels_city_center_is_a/",
-      },
-      {
-        tipo: "Críticas",
-        label: "Tripadvisor — avaliações do Winter Wonders",
-        url: "https://www.tripadvisor.com/Attraction_Review-g188644-d10020301-Reviews-Brussels_Christmas_Market_Winter_Wonders-Brussels.html",
-      },
-      {
-        tipo: "Fórum",
-        label: "Tripadvisor — onde ficar sem o ruído do mercado",
-        url: "https://www.tripadvisor.ie/ShowTopic-g188644-i205-k15330179-Christmas_market_area-Brussels.html",
       },
     ],
   },
