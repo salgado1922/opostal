@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { suggestCaption } from "@/lib/caption.functions";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
@@ -76,7 +76,7 @@ function XmasPage({ p }: { p: Passport }) {
         {XMAS_PAGE.map((c, i) => {
           const s = p[c.slug]?.natal?.[XMAS_SEASON];
           const cls =
-            "flex w-[38%] flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
+            "flex w-[34%] flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
           const inner = (
             <>
               <XmasStamp
@@ -87,7 +87,7 @@ function XmasPage({ p }: { p: Passport }) {
                 className="w-full"
               />
               <span className="mt-1 font-serif text-base leading-tight">{c.city}</span>
-              <span className="max-w-full truncate text-[9px] uppercase tracking-[0.16em] opacity-60">
+              <span className="line-clamp-2 max-w-full text-[9px] uppercase leading-tight tracking-[0.08em] opacity-60">
                 {s ? s.market : "por carimbar"}
               </span>
             </>
@@ -268,8 +268,8 @@ function CityPage({
                   <span className="block text-[11px] uppercase leading-tight tracking-[0.1em] opacity-80">
                     Edição de Natal · rara
                   </span>
-                  <span className="block truncate font-serif text-sm italic opacity-75">
-                    Só se ganha no mercado
+                  <span className="block font-serif text-sm italic leading-tight opacity-75">
+                    Só no mercado
                   </span>
                 </span>
               </Link>
@@ -662,6 +662,9 @@ export function SealPreview({ slug, onClose }: { slug: string | null; onClose: (
   );
 }
 
+/** Largura mínima (px) para a qual as páginas do passaporte são desenhadas. */
+const SHEET_MIN = 350;
+
 /**
  * Passaporte em livro: capa e uma página de vistos por cidade.
  * Folheia-se a arrastar (telemóvel), com as setas do ecrã ou do teclado.
@@ -689,6 +692,18 @@ export function PassportBook({
   const drag = useRef<{ x: number; y: number; dir: 1 | -1 | 0 | null } | null>(null);
   const [openStamp, setOpenStamp] = useState<Open | null>(null);
   const [openSeal, setOpenSeal] = useState<string | null>(null);
+  // As páginas são desenhadas para um livro com pelo menos SHEET_MIN px de largura;
+  // em ecrãs mais estreitos a folha inteira encolhe, em vez de cortar carimbos.
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setFit(Math.min(1, el.clientWidth / SHEET_MIN));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // 0 = folha assente, 1 = folha virada para o outro lado.
   const angle = useTransform([progress, dirMv], ([v = 0, d = 1]: number[]) =>
@@ -699,6 +714,8 @@ export function PassportBook({
     a < 0.72 ? 1 : Math.max(0, 1 - (a - 0.72) / 0.28),
   );
   const shade = useTransform(angle, (a) => 0.35 * (1 - a));
+  const flat = useMotionValue(0);
+  const solid = useMotionValue(1);
 
   useEffect(() => {
     if (turn === null) progress.set(0);
@@ -735,6 +752,8 @@ export function PassportBook({
 
   const leafIdx = turn === null ? null : turn === 1 ? page : page - 1;
   const baseIdx = turn === 1 ? page + 1 : page;
+  // Sempre por ordem de página, para a página aberta nunca mudar de sítio no DOM.
+  const layers = (leafIdx === null ? [baseIdx] : [leafIdx, baseIdx]).sort((x, y) => x - y);
   const current = pages[page] ?? "cover";
   const nameOf = (pg: string) =>
     pg === "cover" ? "Capa" : pg === "natal" ? "Natal" : CITIES.find((c) => c.slug === pg)?.name;
@@ -742,7 +761,23 @@ export function PassportBook({
   const isCity = current !== "cover" && current !== "natal";
   const stampCount = isCity ? Object.keys(p[current]?.stamps ?? {}).length : 0;
 
-  const renderPage = (idx: number) => {
+  const renderPage = (idx: number) => (
+    <div
+      className="h-full w-full origin-top-left"
+      style={
+        fit < 1
+          ? {
+              width: `${100 / fit}%`,
+              height: `${100 / fit}%`,
+              transform: `scale(${fit})`,
+            }
+          : undefined
+      }
+    >
+      {renderSheet(idx)}
+    </div>
+  );
+  const renderSheet = (idx: number) => {
     const pg = pages[idx] ?? "cover";
     return pg === "cover" ? (
       <Cover />
@@ -835,33 +870,37 @@ export function PassportBook({
           className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-r-md"
           style={{ background: "var(--passport-paper)" }}
         />
-        {/* página assente */}
-        <div
-          key={pages[baseIdx]}
-          className={`absolute inset-0 overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] ${
-            turn === null ? "" : "pointer-events-none"
-          }`}
-        >
-          {renderPage(baseIdx)}
-          {turn !== null && (
+        {/*
+          Página assente e folha a virar são irmãs com chave própria e ficam sempre
+          montadas: se a página tocada fosse recriada ao começar a virar, o dedo
+          perdia o alvo e o gesto morria a meio.
+        */}
+        {layers.map((idx) => {
+          const isLeaf = idx === leafIdx;
+          return (
             <motion.div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-black"
-              style={{ opacity: shade }}
-            />
-          )}
-        </div>
-        {/* folha a virar, presa à lombada */}
-        {leafIdx !== null && (
-          <motion.div
-            key={pages[leafIdx]}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-[2] overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] will-change-transform"
-            style={{ transformOrigin: "left center", rotateY, opacity: leafOpacity }}
-          >
-            {renderPage(leafIdx)}
-          </motion.div>
-        )}
+              key={pages[idx]}
+              aria-hidden={isLeaf && turn !== null ? true : undefined}
+              className={`absolute inset-0 overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] ${
+                turn === null ? "" : "pointer-events-none"
+              } ${isLeaf ? "z-[2] will-change-transform" : ""}`}
+              style={{
+                transformOrigin: "left center",
+                rotateY: isLeaf ? rotateY : flat,
+                opacity: isLeaf ? leafOpacity : solid,
+              }}
+            >
+              {renderPage(idx)}
+              {turn !== null && !isLeaf && (
+                <motion.div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-black"
+                  style={{ opacity: shade }}
+                />
+              )}
+            </motion.div>
+          );
+        })}
       </div>
       <div className="mt-5 flex items-center justify-between">
         <button
@@ -886,7 +925,7 @@ export function PassportBook({
           <ChevronRight aria-hidden className="h-6 w-6" />
         </button>
       </div>
-      <div className="mt-1 flex justify-center gap-1.5">
+      <div className="mt-1 flex justify-center">
         {pages.map((pg, i) => (
           <button
             key={pg}
@@ -894,7 +933,7 @@ export function PassportBook({
             onClick={() => go(i)}
             aria-label={nameOf(pg)}
             aria-current={i === page ? "true" : undefined}
-            className="grid h-6 w-5 place-items-center"
+            className="grid h-11 max-w-7 flex-1 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
           >
             <span
               className={`block h-1 rounded-full transition-all ${i === page ? "w-4 bg-gold" : "w-1 bg-cream/35"}`}
