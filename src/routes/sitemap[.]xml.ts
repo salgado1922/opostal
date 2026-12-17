@@ -20,10 +20,36 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/abordagem", changefreq: "monthly", priority: "0.8" },
           { path: "/roteiro-personalizado", changefreq: "monthly", priority: "0.8" },
           { path: "/privacidade", changefreq: "yearly", priority: "0.3" },
-          { path: "/mercados-de-natal", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
-          { path: "/mercados-de-natal/viena", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
-          { path: "/mercados-de-natal/praga", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
-          { path: "/mercados-de-natal/budapeste", lastmod: "2026-11-20", changefreq: "weekly", priority: "0.8" },
+          {
+            path: "/mercados-de-natal",
+            lastmod: "2026-12-17",
+            changefreq: "weekly",
+            priority: "0.8",
+          },
+          {
+            path: "/mercados-de-natal/viena",
+            lastmod: "2026-11-20",
+            changefreq: "weekly",
+            priority: "0.8",
+          },
+          {
+            path: "/mercados-de-natal/praga",
+            lastmod: "2026-11-20",
+            changefreq: "weekly",
+            priority: "0.8",
+          },
+          {
+            path: "/mercados-de-natal/budapeste",
+            lastmod: "2026-11-20",
+            changefreq: "weekly",
+            priority: "0.8",
+          },
+          {
+            path: "/mercados-de-natal/bruxelas",
+            lastmod: "2026-12-17",
+            changefreq: "weekly",
+            priority: "0.8",
+          },
           { path: "/praga", changefreq: "monthly", priority: "0.9" },
           { path: "/istambul", changefreq: "monthly", priority: "0.9" },
           { path: "/florenca", changefreq: "monthly", priority: "0.9" },
@@ -49,7 +75,9 @@ export const Route = createFileRoute("/sitemap.xml")({
           [
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,
-            (e.lastmod ?? lastmodFor(e.path)) ? `    <lastmod>${e.lastmod ?? lastmodFor(e.path)}</lastmod>` : null,
+            (e.lastmod ?? lastmodFor(e.path))
+              ? `    <lastmod>${e.lastmod ?? lastmodFor(e.path)}</lastmod>`
+              : null,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,

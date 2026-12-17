@@ -26,13 +26,14 @@ import { XmasStamp } from "@/components/natal/XmasStamp";
 import { XmasStampViewer } from "@/components/natal/XmasStampViewer";
 import { XMAS_SEASON, isXmasSlug, type XmasSlug } from "@/data/natal-stamps";
 
-const XMAS_PAGE: { slug: "viena" | "praga" | "budapeste"; city: string }[] = [
+const XMAS_PAGE: { slug: XmasSlug; city: string }[] = [
   { slug: "viena", city: "Viena" },
   { slug: "praga", city: "Praga" },
   { slug: "budapeste", city: "Budapeste" },
+  { slug: "bruxelas", city: "Bruxelas" },
 ];
 
-/** Página especial de Natal: os três carimbos dos mercados da época. */
+/** Página especial de Natal: os carimbos dos mercados da época. */
 function XmasPage({ p }: { p: Passport }) {
   const got = XMAS_PAGE.filter((c) => p[c.slug]?.natal?.[XMAS_SEASON]).length;
   const [view, setView] = useState<(typeof XMAS_PAGE)[number]["slug"] | null>(null);
@@ -70,20 +71,22 @@ function XmasPage({ p }: { p: Passport }) {
         Edição rara · só nos mercados ❄
       </p>
       <p className="mt-3 font-serif text-sm italic opacity-80">
-        {got ? `${got} de 3 mercados carimbados` : "Só se carimba dentro dos mercados"}
+        {got
+          ? `${got} de ${XMAS_PAGE.length} mercados carimbados`
+          : "Só se carimba dentro dos mercados"}
       </p>
-      <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+      <div className="mt-3 grid grid-cols-2 justify-items-center gap-x-2 gap-y-1">
         {XMAS_PAGE.map((c, i) => {
           const s = p[c.slug]?.natal?.[XMAS_SEASON];
           const cls =
-            "flex w-[34%] flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
+            "flex w-[110px] max-w-full flex-col items-center rounded-sm text-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ink)]";
           const inner = (
             <>
               <XmasStamp
                 slug={c.slug}
                 city={c.city}
                 at={s?.at}
-                rotate={s ? [-9, 7, -4][i] : 0}
+                rotate={s ? ([-9, 7, -4, 8][i] ?? 0) : 0}
                 className="w-full"
               />
               <span className="mt-1 font-serif text-base leading-tight">{c.city}</span>

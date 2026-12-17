@@ -11,6 +11,12 @@
 # Mercados de Natal — carimbos
 - [x] Um carimbo de Natal por cidade, só dentro de um mercado aberto (GPS), guardado na conta.
 - [x] Coleção dos três na página dos mercados e página "Natal" no passaporte.
+# Mercados de Natal — Bruxelas
+- [x] Pesquisar fontes oficiais, guias, Reddit, fóruns e críticas.
+- [x] Retirar as cinco imagens geradas e usar só fotografias reais com origem e licença.
+- [x] Criar a página com fotografias, percurso, comida, orçamento e fontes.
+- [x] Integrar a quarta cabana e o carimbo de Bruxelas no largo e no passaporte.
+- [x] Atualizar sitemap e verificar telemóvel, computador e testes.
 # Acabamento visual partilhado
 - [x] Uniformizar raios concêntricos, contornos alfa, cores OKLCH e peso dos ícones.
 - [x] Aplicar máscaras nas pontas das filas e vidro desfocado nos controlos sobre fotografias.
