@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { suggestCaption } from "@/lib/caption.functions";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { ChevronLeft, ChevronRight, Share2 } from "lucide-react";
 import { CITIES } from "@/data/cities";
 import { STAMP_STOPS, type StampStop } from "@/data/stamp-stops";
 import {
@@ -44,7 +44,7 @@ function XmasPage({ p }: { p: Passport }) {
       style={{
         backgroundColor: "var(--passport-paper)",
         backgroundImage:
-          "radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--holly-berry) 10%, transparent), transparent 35%), repeating-radial-gradient(circle at 50% 120%, transparent 0 9px, color-mix(in oklab, var(--passport-paper-shade) 55%, transparent) 9px 10px), linear-gradient(90deg, color-mix(in oklab, var(--passport-paper-shade) 70%, transparent), transparent 8%)",
+          "var(--paper-grain), radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--holly-berry) 10%, transparent), transparent 35%), repeating-radial-gradient(circle at 50% 120%, transparent 0 9px, color-mix(in oklab, var(--passport-paper-shade) 55%, transparent) 9px 10px), linear-gradient(90deg, color-mix(in oklab, var(--passport-paper-shade) 70%, transparent), transparent 8%)",
         color: "var(--ink)",
       }}
     >
@@ -207,7 +207,7 @@ function CityPage({
       style={{
         backgroundColor: "var(--passport-paper)",
         backgroundImage:
-          "repeating-radial-gradient(circle at 50% 120%, transparent 0 9px, color-mix(in oklab, var(--passport-paper-shade) 55%, transparent) 9px 10px), linear-gradient(90deg, color-mix(in oklab, var(--passport-paper-shade) 70%, transparent), transparent 8%)",
+          "var(--paper-grain), repeating-radial-gradient(circle at 50% 120%, transparent 0 9px, color-mix(in oklab, var(--passport-paper-shade) 55%, transparent) 9px 10px), linear-gradient(90deg, color-mix(in oklab, var(--passport-paper-shade) 70%, transparent), transparent 8%)",
         color: "var(--ink)",
       }}
     >
@@ -662,50 +662,169 @@ export function SealPreview({ slug, onClose }: { slug: string | null; onClose: (
   );
 }
 
-/** Passaporte em livro: capa e uma página de vistos por cidade, folheável. */
-export function PassportBook({ p }: { p: Passport }) {
+/**
+ * Passaporte em livro: capa e uma página de vistos por cidade.
+ * Folheia-se a arrastar (telemóvel), com as setas do ecrã ou do teclado.
+ * A folha roda sobre a lombada e deixa ver a página seguinte por baixo.
+ */
+export function PassportBook({
+  p,
+  onSharePage,
+}: {
+  p: Passport;
+  /** Só no passaporte da própria pessoa: partilhar a página aberta como imagem. */
+  onSharePage?: (slug: string) => void;
+}) {
   const reduce = useReducedMotion();
   const cities = CITIES.filter((c) => c.status === "ready").map((c) => c.slug);
   const pages = ["cover", ...cities, "natal"];
+  const last = pages.length - 1;
   const [page, setPage] = useState(0);
-  const [dir, setDir] = useState(1);
+  // Folha a virar: 1 = para a frente (sai a página atual), -1 = para trás (volta a anterior).
+  const [turn, setTurn] = useState<1 | -1 | null>(null);
+  const dirMv = useMotionValue<number>(1);
+  const progress = useMotionValue(0);
+  const busy = useRef(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef<{ x: number; y: number; dir: 1 | -1 | 0 | null } | null>(null);
   const [openStamp, setOpenStamp] = useState<Open | null>(null);
   const [openSeal, setOpenSeal] = useState<string | null>(null);
-  const touch = useRef<number | null>(null);
-  const go = (to: number) => {
-    const n = Math.max(0, Math.min(pages.length - 1, to));
-    setDir(n > page ? 1 : -1);
-    setPage(n);
+
+  // 0 = folha assente, 1 = folha virada para o outro lado.
+  const angle = useTransform([progress, dirMv], ([v = 0, d = 1]: number[]) =>
+    d === 1 ? v : 1 - v,
+  );
+  const rotateY = useTransform(angle, (a) => -105 * a);
+  const leafOpacity = useTransform(angle, (a) =>
+    a < 0.72 ? 1 : Math.max(0, 1 - (a - 0.72) / 0.28),
+  );
+  const shade = useTransform(angle, (a) => 0.35 * (1 - a));
+
+  useEffect(() => {
+    if (turn === null) progress.set(0);
+  }, [turn, progress]);
+
+  const begin = (dir: 1 | -1) => {
+    dirMv.set(dir);
+    progress.set(0);
+    setTurn(dir);
   };
-  const current = pages[page];
-  const label =
-    current === "cover"
-      ? "Capa"
-      : current === "natal"
-        ? "Natal"
-        : CITIES.find((c) => c.slug === current)?.name;
+  const settle = (dir: 1 | -1, complete: boolean) => {
+    busy.current = true;
+    const left = complete ? 1 - progress.get() : progress.get();
+    animate(progress, complete ? 1 : 0, {
+      duration: 0.12 + 0.45 * left,
+      ease: [0.3, 0.7, 0.2, 1],
+    }).then(() => {
+      if (complete) setPage((pg) => Math.max(0, Math.min(last, pg + dir)));
+      setTurn(null);
+      busy.current = false;
+    });
+  };
+  const go = (to: number) => {
+    const n = Math.max(0, Math.min(last, to));
+    if (n === page || busy.current) return;
+    if (reduce || Math.abs(n - page) > 1) {
+      setPage(n);
+      return;
+    }
+    const dir = n > page ? 1 : -1;
+    begin(dir);
+    settle(dir, true);
+  };
+
+  const leafIdx = turn === null ? null : turn === 1 ? page : page - 1;
+  const baseIdx = turn === 1 ? page + 1 : page;
+  const current = pages[page] ?? "cover";
+  const nameOf = (pg: string) =>
+    pg === "cover" ? "Capa" : pg === "natal" ? "Natal" : CITIES.find((c) => c.slug === pg)?.name;
+  const label = nameOf(current);
+  const isCity = current !== "cover" && current !== "natal";
+  const stampCount = isCity ? Object.keys(p[current]?.stamps ?? {}).length : 0;
+
+  const renderPage = (idx: number) => {
+    const pg = pages[idx] ?? "cover";
+    return pg === "cover" ? (
+      <Cover />
+    ) : pg === "natal" ? (
+      <XmasPage p={p} />
+    ) : (
+      <CityPage
+        slug={pg}
+        p={p}
+        n={idx}
+        total={cities.length}
+        onOpen={setOpenStamp}
+        onSeal={setOpenSeal}
+      />
+    );
+  };
 
   return (
     <div className="mx-auto w-full max-w-[400px]">
       <StampPreview open={openStamp} onClose={() => setOpenStamp(null)} />
       <SealPreview slug={openSeal} onClose={() => setOpenSeal(null)} />
       <div
-        className="relative aspect-[5/7] w-full [perspective:1600px]"
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        ref={boxRef}
+        className="relative aspect-[5/7] w-full touch-pan-y [perspective:1600px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          drag.current = t && !busy.current ? { x: t.clientX, y: t.clientY, dir: null } : null;
+        }}
+        onTouchMove={(e) => {
+          const d = drag.current;
+          const t = e.touches[0];
+          if (!d || !t || reduce) return;
+          const dx = t.clientX - d.x;
+          const dy = t.clientY - d.y;
+          if (d.dir === null) {
+            if (Math.abs(dx) < 10) return;
+            if (Math.abs(dx) < Math.abs(dy) * 1.2) {
+              d.dir = 0; // gesto vertical: deixa a página rolar
+              return;
+            }
+            const dir = dx < 0 ? 1 : -1;
+            if ((dir === 1 && page >= last) || (dir === -1 && page <= 0)) {
+              d.dir = 0;
+              return;
+            }
+            d.dir = dir;
+            begin(dir);
+          }
+          if (d.dir === 0) return;
+          const w = boxRef.current?.clientWidth ?? 320;
+          progress.set(Math.max(0, Math.min(1, ((-dx * d.dir) / w) * 1.2)));
+        }}
         onTouchEnd={(e) => {
-          if (touch.current == null) return;
-          const dx = e.changedTouches[0].clientX - touch.current;
-          if (Math.abs(dx) > 50) go(page + (dx < 0 ? 1 : -1));
-          touch.current = null;
+          const d = drag.current;
+          drag.current = null;
+          if (!d) return;
+          if (d.dir === 1 || d.dir === -1) {
+            settle(d.dir, progress.get() > 0.28);
+            return;
+          }
+          // Menos movimento: sem arrastar a folha, um gesto largo muda de página.
+          const t = e.changedTouches[0];
+          if (reduce && t) {
+            const dx = t.clientX - d.x;
+            if (Math.abs(dx) > 50) go(page + (dx < 0 ? 1 : -1));
+          }
+        }}
+        onTouchCancel={() => {
+          const d = drag.current;
+          drag.current = null;
+          if (d && (d.dir === 1 || d.dir === -1)) settle(d.dir, false);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") go(page + 1);
           if (e.key === "ArrowLeft") go(page - 1);
+          if (e.key === "Home") go(0);
+          if (e.key === "End") go(last);
         }}
         tabIndex={0}
         role="group"
         aria-roledescription="livro"
-        aria-label={`Passaporte, página ${page + 1} de ${pages.length}: ${label}`}
+        aria-label={`Passaporte, página ${page + 1} de ${pages.length}: ${label}. Setas para folhear.`}
       >
         {/* páginas por baixo, a dar espessura */}
         <div
@@ -716,48 +835,33 @@ export function PassportBook({ p }: { p: Passport }) {
           className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-r-md"
           style={{ background: "var(--passport-paper)" }}
         />
-        <AnimatePresence initial={false} custom={dir} mode="popLayout">
+        {/* página assente */}
+        <div
+          key={pages[baseIdx]}
+          className={`absolute inset-0 overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] ${
+            turn === null ? "" : "pointer-events-none"
+          }`}
+        >
+          {renderPage(baseIdx)}
+          {turn !== null && (
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-black"
+              style={{ opacity: shade }}
+            />
+          )}
+        </div>
+        {/* folha a virar, presa à lombada */}
+        {leafIdx !== null && (
           <motion.div
-            key={current}
-            custom={dir}
-            className="absolute inset-0 overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)]"
-            style={{ transformOrigin: "left center" }}
-            variants={{
-              enter: (d: number) =>
-                reduce
-                  ? { opacity: 0 }
-                  : d > 0
-                    ? { rotateY: 0, x: 40, opacity: 0 }
-                    : { rotateY: -80, x: 0, opacity: 0 },
-              center: { rotateY: 0, x: 0, opacity: 1 },
-              exit: (d: number) =>
-                reduce
-                  ? { opacity: 0 }
-                  : d > 0
-                    ? { rotateY: -95, x: 0, opacity: 0, zIndex: 2 }
-                    : { rotateY: 0, x: 40, opacity: 0 },
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.55, ease: [0.3, 0.7, 0.2, 1] }}
+            key={pages[leafIdx]}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-[2] overflow-hidden rounded-r-md shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] will-change-transform"
+            style={{ transformOrigin: "left center", rotateY, opacity: leafOpacity }}
           >
-            {current === "cover" ? (
-              <Cover />
-            ) : current === "natal" ? (
-              <XmasPage p={p} />
-            ) : (
-              <CityPage
-                slug={current}
-                p={p}
-                n={page}
-                total={cities.length}
-                onOpen={setOpenStamp}
-                onSeal={setOpenSeal}
-              />
-            )}
+            {renderPage(leafIdx)}
           </motion.div>
-        </AnimatePresence>
+        )}
       </div>
       <div className="mt-5 flex items-center justify-between">
         <button
@@ -767,7 +871,7 @@ export function PassportBook({ p }: { p: Passport }) {
           aria-label="Página anterior"
           className="grid h-12 w-12 place-items-center text-gold disabled:opacity-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
         >
-          <ChevronLeft className="h-6 w-6" />
+          <ChevronLeft aria-hidden className="h-6 w-6" />
         </button>
         <p className="font-serif text-lg italic text-cream/80" aria-live="polite">
           {label}
@@ -775,11 +879,11 @@ export function PassportBook({ p }: { p: Passport }) {
         <button
           type="button"
           onClick={() => go(page + 1)}
-          disabled={page === pages.length - 1}
+          disabled={page === last}
           aria-label="Página seguinte"
           className="grid h-12 w-12 place-items-center text-gold disabled:opacity-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
         >
-          <ChevronRight className="h-6 w-6" />
+          <ChevronRight aria-hidden className="h-6 w-6" />
         </button>
       </div>
       <div className="mt-1 flex justify-center gap-1.5">
@@ -788,13 +892,8 @@ export function PassportBook({ p }: { p: Passport }) {
             key={pg}
             type="button"
             onClick={() => go(i)}
-            aria-label={
-              pg === "cover"
-                ? "Capa"
-                : pg === "natal"
-                  ? "Natal"
-                  : CITIES.find((c) => c.slug === pg)?.name
-            }
+            aria-label={nameOf(pg)}
+            aria-current={i === page ? "true" : undefined}
             className="grid h-6 w-5 place-items-center"
           >
             <span
@@ -803,6 +902,24 @@ export function PassportBook({ p }: { p: Passport }) {
           </button>
         ))}
       </div>
+      {onSharePage && isCity && (
+        <div className="mt-5 flex justify-center">
+          {stampCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => onSharePage(current)}
+              className="inline-flex min-h-[48px] items-center gap-2 border border-gold/50 px-5 font-serif text-lg italic text-gold hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+            >
+              <Share2 className="h-4 w-4" aria-hidden />
+              Partilhar esta página
+            </button>
+          ) : (
+            <p className="text-center text-sm text-cream/60">
+              Carimba uma paragem em {label} para poderes partilhar esta página.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

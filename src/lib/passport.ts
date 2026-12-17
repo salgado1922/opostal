@@ -217,7 +217,7 @@ async function onSignedIn(uid: string) {
   currentUser = uid;
   window.dispatchEvent(new Event(PASSPORT_AUTH_EVENT));
   const { data } = await supabase.from("passports").select("data").eq("user_id", uid).maybeSingle();
-  let p = merge((data?.data as Passport | undefined) ?? {}, readPassport());
+  const p = merge((data?.data as Passport | undefined) ?? {}, readPassport());
   const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
   currentAdmin = !!isAdmin;
   if (isAdmin) {

@@ -61,7 +61,21 @@ export function SiteNav() {
       toggleRef.current?.focus();
     };
     const onPointer = (e: PointerEvent) => {
-      if (e.target instanceof Node && !navRef.current?.contains(e.target)) setOpen(false);
+      if (!(e.target instanceof Node) || navRef.current?.contains(e.target)) return;
+      setOpen(false);
+      // O toque dá foco ao que foi tocado (no telemóvel, só ao levantar o dedo);
+      // depois disso devolvemo-lo ao botão do menu. Campos de escrita ficam com o foco.
+      const restore = (ev: Event) => {
+        window.clearTimeout(expire);
+        const el = ev.target instanceof Element ? ev.target : null;
+        if (el?.closest("input, textarea, select, [contenteditable='true']")) return;
+        toggleRef.current?.focus({ preventScroll: true });
+      };
+      const expire = window.setTimeout(
+        () => document.removeEventListener("click", restore, true),
+        800,
+      );
+      document.addEventListener("click", restore, { capture: true, once: true });
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);

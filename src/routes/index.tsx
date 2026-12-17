@@ -25,6 +25,9 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StampCounter } from "@/components/StampCounter";
 import { XmasStrip } from "@/components/natal/XmasStrip";
+import { MesaPostais } from "@/components/home/MesaPostais";
+import { startPostalTransition } from "@/lib/postal-transition";
+import { luzDoMomento, type Luz } from "@/lib/luz";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,12 +80,30 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+/** Luz do momento, lida do relógio do dispositivo só depois de o ecrã carregar. */
+function useLuz(): Luz | null {
+  const [luz, setLuz] = useState<Luz | null>(null);
+  useEffect(() => {
+    const read = () => setLuz(luzDoMomento(new Date()));
+    read();
+    const id = window.setInterval(read, 5 * 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return luz;
+}
+
 function Home() {
+  const luz = useLuz();
   return (
-    <main id="top" className="relative min-h-screen overflow-x-hidden bg-background">
+    <main
+      id="top"
+      data-luz={luz ?? undefined}
+      className="relative min-h-screen overflow-x-clip bg-background"
+    >
       <SiteNav />
       <Hero />
       <XmasStrip />
+      <MesaPostais />
       <CityGrid />
       <StampCounter />
       <HowItWorks />
@@ -188,6 +209,8 @@ function Hero() {
         })}
 
         <div className="absolute inset-0 bg-background/25" />
+        {/* Fim de tarde ou hora azul, conforme o relógio de quem visita. */}
+        <div aria-hidden className="hero-luz absolute inset-0" />
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-background via-background/60 to-transparent" />
       </div>
 
@@ -490,6 +513,34 @@ function PostcardFlip({
   const stampValue = visited ? "Visitado" : ready ? "Por ir" : "Em breve";
   const style = STAMP_STYLE[city.slug];
   const stampInk = ready ? "var(--terracotta)" : "var(--muted-foreground)";
+  const reduce = useReducedMotion();
+
+  // Recado escrito à mão: letra a letra ao virar (~1,2 s). null = tudo escrito.
+  const [written, setWritten] = useState<number | null>(null);
+  const skipRef = useRef(false);
+  useEffect(() => {
+    if (!flipped || reduce) {
+      setWritten(null);
+      return;
+    }
+    skipRef.current = false;
+    setWritten(0);
+    let raf = 0;
+    // Espera que o postal acabe de mostrar o verso antes de começar a escrever.
+    const start = performance.now() + 420;
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / 1200));
+      if (skipRef.current || k >= 1) {
+        setWritten(null);
+        return;
+      }
+      setWritten(Math.round(k * message.length));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [flipped, reduce, message]);
+  const writing = flipped && written !== null;
 
   return (
     <div className="postcard-perspective relative w-full" style={{ aspectRatio: "4 / 5" }}>
@@ -622,9 +673,21 @@ function PostcardFlip({
               aria-hidden
               className="mt-2.5 font-hand text-[1.32rem] font-medium leading-snug text-cream"
             >
-              {message}
+              {written === null ? (
+                message
+              ) : (
+                <>
+                  {message.slice(0, written)}
+                  <span className="opacity-0">{message.slice(written)}</span>
+                </>
+              )}
             </p>
-            <p aria-hidden className="mt-auto font-hand text-[1.12rem] text-cream/85">
+            <p
+              aria-hidden
+              className={`mt-auto font-hand text-[1.12rem] text-cream/85 transition-opacity duration-300 ${
+                writing ? "opacity-0" : "opacity-100"
+              }`}
+            >
               — O Postal
             </p>
 
@@ -679,7 +742,15 @@ function PostcardFlip({
         type="button"
         aria-pressed={flipped}
         aria-label={`Virar postal de ${city.name}`}
-        onClick={onToggle}
+        onClick={() => {
+          // Um toque a meio da escrita salta para o recado completo.
+          if (writing) {
+            skipRef.current = true;
+            setWritten(null);
+            return;
+          }
+          onToggle();
+        }}
         className="absolute inset-0 cursor-pointer rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       />
 
@@ -692,6 +763,20 @@ function PostcardFlip({
           to={city.to}
           tabIndex={flipped ? 0 : -1}
           aria-hidden={flipped ? undefined : true}
+          onClick={(e) => {
+            // A fotografia do postal cresce até ser a capa da cidade.
+            if (reduce || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+              return;
+            const card = e.currentTarget.parentElement;
+            if (!card || !city.to) return;
+            const r = card.getBoundingClientRect();
+            const started = startPostalTransition({
+              rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+              src: city.cover,
+              to: city.to,
+            });
+            if (started) e.preventDefault();
+          }}
           className={`postcard-open gold-link absolute bottom-5 left-5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] ${
             flipped ? "is-visible" : ""
           }`}

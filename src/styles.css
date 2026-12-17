@@ -97,6 +97,13 @@ html { scroll-behavior: smooth; }
   --foil-deep: oklch(0.5 0.1 70);
   --foil-mid: oklch(0.72 0.13 80);
   --foil-light: oklch(0.95 0.07 92);
+  /* Grão de papel impresso, partilhado por folhas e páginas do passaporte */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Luz do momento na capa da homepage */
+  --luz-dourada: oklch(0.80 0.15 70);
+  --luz-brasa: oklch(0.62 0.17 40);
+  --luz-azul: oklch(0.42 0.13 262);
+  --luz-anil: oklch(0.26 0.09 285);
   --passport-paper: oklch(0.94 0.03 85);
   --passport-paper-shade: oklch(0.86 0.04 80);
   --passport-cover: oklch(0.26 0.06 20);
@@ -293,6 +300,48 @@ html { scroll-behavior: smooth; }
 }
 .stamp-press { animation: stampPress .7s cubic-bezier(.2, .9, .3, 1) forwards; }
 
+/* Carimbo com peso no modo de rua: cai, salpica tinta e sai devagar. */
+@keyframes inkSplash {
+  0% { transform: scale(.3); opacity: 0; }
+  18% { opacity: .85; }
+  100% { transform: scale(1); opacity: .5; }
+}
+@keyframes stampImpactOut {
+  0%, 76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes stampThud {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(4px); }
+  70% { transform: translateY(-1px); }
+}
+.stamp-impact { animation: stampImpactOut 1.75s ease forwards; }
+.ink-splash { opacity: 0; animation: inkSplash .55s cubic-bezier(.15, .8, .3, 1) .42s forwards; }
+.stamp-thud { animation: stampThud .26s ease-out .44s; }
+
+/* Luz do momento: tinge só a fotografia de capa, de forma subtil. */
+.hero-luz { opacity: 0; transition: opacity 1.8s ease; }
+[data-luz="dourada"] .hero-luz {
+  opacity: 1;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(
+      ellipse 95% 70% at 50% 58%,
+      color-mix(in oklch, var(--luz-dourada) 85%, transparent) 0%,
+      color-mix(in oklch, var(--luz-brasa) 55%, transparent) 55%,
+      transparent 88%
+    );
+}
+[data-luz="azul"] .hero-luz {
+  opacity: 1;
+  background: linear-gradient(
+    195deg,
+    color-mix(in oklch, var(--luz-azul) 22%, transparent) 0%,
+    color-mix(in oklch, var(--luz-anil) 18%, transparent) 50%,
+    transparent 82%
+  );
+}
+
 /* Texto só decorativo dentro de carimbos (ex.: MMXXVI). Usar sempre com
    aria-hidden; nunca para informação. */
 .stamp-micro { font-size: 7px; line-height: 1; }
@@ -318,6 +367,8 @@ html { scroll-behavior: smooth; }
   .postcard-open,
   .postcard-open.is-visible { transition: none; }
   .stamp-press { animation: none; opacity: .92; }
+  .stamp-impact, .stamp-thud { animation: none !important; }
+  .ink-splash { animation: none !important; opacity: .45; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -792,7 +843,7 @@ html { scroll-behavior: smooth; }
 @utility paper-sheet {
   background-color: var(--paper);
   color: var(--ink);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--paper-grain);
 }
 
 @utility no-scrollbar {

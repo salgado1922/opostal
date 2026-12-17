@@ -19,3 +19,11 @@
 - [x] Retirar avisos fictícios de carimbos e a base simulada do contador.
 - [x] Página "Privacidade e dados" ligada no rodapé e no início de sessão.
 - [x] No passaporte: descarregar os meus dados e apagar a conta.
+# Momentos «wow»
+- [x] Transição postal → cidade (a fotografia cresce até ser a capa).
+- [x] Carimbo com peso no modo de rua: queda, salpico, vibração e som opcional (desligado por defeito).
+- [x] Linha tracejada do percurso que se desenha com o scroll em cada dia dos guias.
+- [x] Luz do momento na capa da homepage (fim de tarde, hora azul).
+- [x] Passaporte que se folheia a arrastar e «Partilhar esta página» em 9:16.
+- [x] Recado escrito à mão ao virar o postal.
+- [x] Mesa dos postais fixada entre a capa e as cidades.

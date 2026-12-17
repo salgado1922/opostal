@@ -1,3 +1,4 @@
+import { PostalTransition } from "@/components/postal/PostalTransition";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -64,16 +65,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "O Postal | Roteiros de viagem gratuitos" },
-      { name: "description", content: "Guias de viagem editoriais, testados por nós, cidade a cidade." },
+      {
+        name: "description",
+        content: "Guias de viagem editoriais, testados por nós, cidade a cidade.",
+      },
       { name: "author", content: "O Postal" },
       { property: "og:title", content: "O Postal" },
       { property: "og:site_name", content: "O Postal" },
-      { property: "og:description", content: "Guias de viagem editoriais, testados por nós, cidade a cidade." },
+      {
+        property: "og:description",
+        content: "Guias de viagem editoriais, testados por nós, cidade a cidade.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "pt_PT" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "O Postal" },
-      { name: "twitter:description", content: "Guias de viagem editoriais, testados por nós, cidade a cidade." },
+      {
+        name: "twitter:description",
+        content: "Guias de viagem editoriais, testados por nós, cidade a cidade.",
+      },
       { name: "google-site-verification", content: "dQAQGexXakufEptudUA9z8UOAL_5de0_ProAfWpwTzw" },
     ],
     links: [
@@ -95,7 +105,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap",
       },
-
     ],
   }),
   shellComponent: RootShell,
@@ -120,12 +129,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => { installAffiliateOverrides(); }, []);
+  useEffect(() => {
+    installAffiliateOverrides();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <PostalTransition />
       <SiteMetrics />
       <Toaster />
     </QueryClientProvider>

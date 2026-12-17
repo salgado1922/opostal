@@ -39,6 +39,7 @@ import { PostmarkCircle } from "@/components/postal/PostmarkCircle";
 import { FinalStamp } from "@/components/postal/FinalStamp";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StreetMode } from "@/components/StreetMode";
+import { DayRouteLine } from "@/components/postal/DayRouteLine";
 import type { Variants } from "framer-motion";
 import {
   Accordion,
@@ -907,7 +908,7 @@ function DayBlock({ day }: { day: Day }) {
       )}
 
       <div className="relative space-y-6">
-        <div className="pointer-events-none absolute bottom-4 left-7 top-4 w-px bg-gradient-to-b from-gold/60 via-gold/20 to-transparent md:left-9" />
+        <DayRouteLine />
         {day.stops.map((s, i) => (
           <div key={i}>
             <StopItem stop={s} idx={i} />

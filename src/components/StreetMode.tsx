@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Camera, Check, Footprints, MapPin, Share2, X } from "lucide-react";
+import { Camera, Check, Footprints, MapPin, Share2, Volume2, VolumeX, X } from "lucide-react";
+import { StampImpact } from "@/components/passport/StampImpact";
+import { playStampSound, primeStampSound, useStampSound } from "@/lib/stamp-sound";
 import { STAMP_STOPS, stampStopFor } from "@/data/stamp-stops";
 import {
   PASSPORT_EVENT,
@@ -64,7 +66,11 @@ export function StreetMode({ city, slug, days }: Props) {
   const [idx, setIdx] = useState(0);
   const [passport, setPassport] = useState<Passport>({});
   const [checking, setChecking] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; offerFree?: boolean; signIn?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{
+    text: string;
+    offerFree?: boolean;
+    signIn?: boolean;
+  } | null>(null);
   const photoRef = useRef<HTMLInputElement | null>(null);
   const totalStops = STAMP_STOPS[slug]?.length ?? 0;
   const cityStamps = passport[slug]?.stamps ?? {};
@@ -76,6 +82,30 @@ export function StreetMode({ city, slug, days }: Props) {
   const [card, setCard] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Carimbo com peso: cai, salpica, vibra e (só se a pessoa ligou) faz som.
+  const [soundOn, toggleSound] = useStampSound();
+  const [impact, setImpact] = useState<{ title: string; verified: boolean; id: number } | null>(
+    null,
+  );
+  const impactTimers = useRef<number[]>([]);
+  useEffect(() => () => impactTimers.current.forEach((t) => window.clearTimeout(t)), []);
+  const fireImpact = (title: string, verified: boolean) => {
+    impactTimers.current.forEach((t) => window.clearTimeout(t));
+    const land = reduce ? 0 : 440;
+    setImpact({ title, verified, id: Date.now() });
+    if (soundOn) playStampSound(land / 1000);
+    impactTimers.current = [
+      window.setTimeout(() => {
+        try {
+          navigator.vibrate?.(30);
+        } catch {
+          /* sem vibração neste telemóvel */
+        }
+      }, land),
+      window.setTimeout(() => setImpact(null), reduce ? 1400 : 1800),
+    ];
+  };
+
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -86,10 +116,7 @@ export function StreetMode({ city, slug, days }: Props) {
     close: () => {},
   });
 
-  const day = useMemo(
-    () => days.find((d) => d.key === dayKey) ?? days[0],
-    [days, dayKey],
-  );
+  const day = useMemo(() => days.find((d) => d.key === dayKey) ?? days[0], [days, dayKey]);
   const stops = day?.stops ?? [];
   const stop = stops[idx];
   const done = stamped[day?.key ?? ""] ?? [];
@@ -223,13 +250,18 @@ export function StreetMode({ city, slug, days }: Props) {
     saveStamps((st) => {
       st[stop.title] = { at: new Date().toISOString(), verified, day: day.key };
     });
+    fireImpact(stop.title, verified);
   };
 
   const toggleStamp = async () => {
     if (!stop || !day || checking || !stampStopFor(slug, stop.title)) return;
+    if (soundOn) primeStampSound();
     setNotice(null);
     if (!passportUser()) {
-      setNotice({ text: "Para guardar carimbos no teu passaporte, entra com a tua conta Google.", signIn: true });
+      setNotice({
+        text: "Para guardar carimbos no teu passaporte, entra com a tua conta Google.",
+        signIn: true,
+      });
       return;
     }
     if (isStamped) {
@@ -251,11 +283,18 @@ export function StreetMode({ city, slug, days }: Props) {
         stampNow(true);
         setNotice({ text: "Confirmado no local. Carimbo verdadeiro." });
       } else {
-        const far = d > 2000 ? `${(d / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(d)} m`;
-        setNotice({ text: `Ainda estás a ${far} daqui. Aproxima-te para um carimbo confirmado.`, offerFree: true });
+        const far =
+          d > 2000 ? `${(d / 1000).toFixed(1).replace(".", ",")} km` : `${Math.round(d)} m`;
+        setNotice({
+          text: `Ainda estás a ${far} daqui. Aproxima-te para um carimbo confirmado.`,
+          offerFree: true,
+        });
       }
     } catch {
-      setNotice({ text: "Não consegui saber onde estás. Autoriza a localização ou carimba sem confirmação.", offerFree: true });
+      setNotice({
+        text: "Não consegui saber onde estás. Autoriza a localização ou carimba sem confirmação.",
+        offerFree: true,
+      });
     } finally {
       setChecking(false);
     }
@@ -266,7 +305,10 @@ export function StreetMode({ city, slug, days }: Props) {
     try {
       const photo = await compressPhoto(file);
       saveStamps((st) => {
-        if (st[stop.title]) { st[stop.title].photo = photo; st[stop.title].verified = true; }
+        if (st[stop.title]) {
+          st[stop.title].photo = photo;
+          st[stop.title].verified = true;
+        }
       });
     } catch {
       setNotice({ text: "Não consegui ler esta fotografia." });
@@ -353,18 +395,34 @@ export function StreetMode({ city, slug, days }: Props) {
           {/* topo: cidade, dias, fechar */}
           <div className="border-b border-gold/20 px-4 pb-2 pt-4 md:px-8 md:pt-6">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-gold/80">
-                Modo de rua
-              </p>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={close}
-                aria-label="Fechar modo de rua"
-                className="-mr-2 inline-flex h-11 w-11 items-center justify-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
-              >
-                <X className="h-5 w-5" aria-hidden />
-              </button>
+              <p className="text-[11px] uppercase tracking-[0.3em] text-gold/80">Modo de rua</p>
+              <div className="-mr-2 flex items-center">
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-pressed={soundOn}
+                  aria-label="Som do carimbo"
+                  title={soundOn ? "Som do carimbo ligado" : "Som do carimbo desligado"}
+                  className={`inline-flex h-11 w-11 items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
+                    soundOn ? "text-gold" : "text-cream/55 hover:text-cream"
+                  }`}
+                >
+                  {soundOn ? (
+                    <Volume2 className="h-5 w-5" aria-hidden />
+                  ) : (
+                    <VolumeX className="h-5 w-5" aria-hidden />
+                  )}
+                </button>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={close}
+                  aria-label="Fechar modo de rua"
+                  className="inline-flex h-11 w-11 items-center justify-center text-cream/70 transition-colors hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+                >
+                  <X className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
             </div>
 
             <h2 className="mt-1 font-serif text-2xl italic text-cream md:text-3xl">{city}</h2>
@@ -407,16 +465,11 @@ export function StreetMode({ city, slug, days }: Props) {
                   {day?.label} · {day?.date}
                 </p>
                 <h3 className="mt-3 font-serif text-3xl leading-tight text-cream md:text-4xl">
-                  {done.length === stops.length
-                    ? "Dia carimbado."
-                    : "Faltam carimbos."}
+                  {done.length === stops.length ? "Dia carimbado." : "Faltam carimbos."}
                 </h3>
                 <p className="mt-3 text-cream/70">
                   {done.length} de {stops.length} paragens visitadas
-                  {totalStamped > done.length
-                    ? ` · ${totalStamped} em toda a viagem`
-                    : ""}
-                  .
+                  {totalStamped > done.length ? ` · ${totalStamped} em toda a viagem` : ""}.
                 </p>
                 <div className="mt-8 flex w-full flex-col gap-3">
                   <button
@@ -427,12 +480,12 @@ export function StreetMode({ city, slug, days }: Props) {
                     <Share2 className="h-4 w-4" aria-hidden />
                     Partilhar
                   </button>
-                  {copied && (
-                    <p className="text-sm text-gold/90">Ligação copiada.</p>
-                  )}
+                  {copied && <p className="text-sm text-gold/90">Ligação copiada.</p>}
                   {reward && (
                     <div className="border-y border-gold/25 py-4">
-                      <p className="text-[11px] uppercase tracking-[0.3em] text-gold/80">Cidade completa</p>
+                      <p className="text-[11px] uppercase tracking-[0.3em] text-gold/80">
+                        Cidade completa
+                      </p>
                       <p className="mt-2 font-serif text-2xl text-gold">{reward}</p>
                       <p className="mt-1 text-sm text-cream/70">
                         10% no roteiro personalizado da próxima viagem. Indica o código no pedido.
@@ -455,7 +508,7 @@ export function StreetMode({ city, slug, days }: Props) {
                 </div>
               </div>
             ) : stop ? (
-              <div className="mx-auto max-w-xl">
+              <div className={`mx-auto max-w-xl ${impact ? "stamp-thud" : ""}`}>
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="font-serif text-3xl italic text-gold md:text-4xl">
                     {stop.time}
@@ -530,47 +583,51 @@ export function StreetMode({ city, slug, days }: Props) {
 
                 {stampStopFor(slug, stop.title) ? (
                   <>
-                <button
-                  type="button"
-                  onClick={toggleStamp}
-                  aria-pressed={isStamped}
-                  aria-busy={checking}
-                  className={`mt-7 inline-flex min-h-[52px] items-center gap-3 border px-5 py-3 font-serif text-lg italic transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
-                    isStamped
-                      ? "border-gold/70 bg-gold/10 text-gold"
-                      : "border-gold/35 text-cream/80 hover:border-gold/70 hover:text-cream"
-                  }`}
-                >
-                  {isStamped ? (
-                    <>
-                      <span
-                        aria-hidden
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-gold/80"
-                      >
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      {cityStamps[stop.title]?.verified ? "Carimbado no local" : "Carimbado"}
-                    </>
-                  ) : (
-                    <>
-                      <span
-                        aria-hidden
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-gold/40"
-                      />
-                      {checking ? "A confirmar onde estás…" : "Carimbar aqui"}
-                    </>
-                  )}
-                </button>
-
+                    <button
+                      type="button"
+                      onClick={toggleStamp}
+                      aria-pressed={isStamped}
+                      aria-busy={checking}
+                      className={`mt-7 inline-flex min-h-[52px] items-center gap-3 border px-5 py-3 font-serif text-lg italic transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
+                        isStamped
+                          ? "border-gold/70 bg-gold/10 text-gold"
+                          : "border-gold/35 text-cream/80 hover:border-gold/70 hover:text-cream"
+                      }`}
+                    >
+                      {isStamped ? (
+                        <>
+                          <span
+                            aria-hidden
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-gold/80"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                          {cityStamps[stop.title]?.verified ? "Carimbado no local" : "Carimbado"}
+                        </>
+                      ) : (
+                        <>
+                          <span
+                            aria-hidden
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-gold/40"
+                          />
+                          {checking ? "A confirmar onde estás…" : "Carimbar aqui"}
+                        </>
+                      )}
+                    </button>
                   </>
                 ) : (
-                  <p className="mt-7 text-sm italic text-cream/50">Esta paragem não tem carimbo. Os carimbos ficam para as atrações principais.</p>
-                )}
-                {!isStamped && !notice && stampStopFor(slug, stop.title) && coordsFor(slug, stop.title) && (
-                  <p className="mt-2 text-sm text-cream/55">
-                    Confirmamos pela localização que estás mesmo aqui.
+                  <p className="mt-7 text-sm italic text-cream/50">
+                    Esta paragem não tem carimbo. Os carimbos ficam para as atrações principais.
                   </p>
                 )}
+                {!isStamped &&
+                  !notice &&
+                  stampStopFor(slug, stop.title) &&
+                  coordsFor(slug, stop.title) && (
+                    <p className="mt-2 text-sm text-cream/55">
+                      Confirmamos pela localização que estás mesmo aqui.
+                    </p>
+                  )}
 
                 {notice && (
                   <div className="mt-3 text-sm text-cream/80" role="status">
@@ -579,6 +636,7 @@ export function StreetMode({ city, slug, days }: Props) {
                       <button
                         type="button"
                         onClick={() => {
+                          if (soundOn) primeStampSound();
                           stampNow(false);
                           setNotice(null);
                         }}
@@ -633,6 +691,16 @@ export function StreetMode({ city, slug, days }: Props) {
             ) : null}
           </div>
 
+          {impact && (
+            <StampImpact
+              key={impact.id}
+              slug={slug}
+              city={city}
+              title={impact.title}
+              verified={impact.verified}
+            />
+          )}
+
           {/* barra de progresso + navegar */}
           <div className="border-t border-gold/20">
             <div className="h-px w-full bg-gold/15">
@@ -655,7 +723,11 @@ export function StreetMode({ city, slug, days }: Props) {
                 onClick={card ? close : next}
                 className="min-h-[56px] bg-background px-4 py-4 text-sm uppercase tracking-[0.2em] text-gold transition-colors hover:text-gold-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/60"
               >
-                {card ? "Voltar ao guia" : idx === stops.length - 1 ? "Fechar o dia" : "Próxima paragem"}
+                {card
+                  ? "Voltar ao guia"
+                  : idx === stops.length - 1
+                    ? "Fechar o dia"
+                    : "Próxima paragem"}
               </button>
             </div>
             {!reduce && !card && (
